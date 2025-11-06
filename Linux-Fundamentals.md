@@ -15,6 +15,15 @@
 12. [System Monitoring](#system-monitoring)
 13. [User Management](#user-management)
 14. [Disk Management](#disk-management)
+15. [Introduction to Arch Linux](#introduction-to-arch-linux)
+16. [Pacman Fundamentals](#pacman-fundamentals)
+17. [Package Management](#package-management)
+18. [Repository Management](#repository-management)
+19. [Advanced Pacman Usage](#advanced-pacman-usage)
+20. [AUR (Arch User Repository)](#aur-arch-user-repository)
+21. [System Maintenance](#system-maintenance)
+22. [Troubleshooting](#troubleshooting)
+23. [Best Practices](#best-practices)
 
 ## Introduction to Linux
 
@@ -2139,62 +2148,952 @@ sudo vgdisplay
 sudo lvdisplay
 ```
 
-## Getting Started Checklist
+## Introduction to Arch Linux
 
-### Phase 1: Absolute Beginner (Week 1-2)
-- [ ] Learn basic shell navigation (cd, ls, pwd)
-- [ ] Practice file operations (cp, mv, rm, touch)
-- [ ] Understand basic file permissions
-- [ ] Learn to use man pages and --help
-- [ ] Practice with text editors (nano, vim)
+### What Makes Arch Linux Different?
+- **Rolling Release**: Continuous updates, no version upgrades needed
+- **DIY Philosophy**: You build your system from the ground up
+- **Minimalist**: Install only what you need
+- **Bleeding Edge**: Latest software versions
+- **Arch User Repository (AUR)**: Vast collection of user-maintained packages
 
-### Phase 2: Basic User (Week 3-4)
-- [ ] Master file permissions (chmod, chown)
-- [ ] Learn process management (ps, top, kill)
-- [ ] Practice text processing (grep, sed, awk)
-- [ ] Understand package management (apt/yum)
-- [ ] Learn basic shell scripting
+### Arch Philosophy
+- **Keep It Simple**: Simple design and straightforward operation
+- **User-Centric**: User decides what their system will be
+- **Openness**: Transparency about system operations
 
-### Phase 3: Intermediate User (Month 2)
-- [ ] Master systemd service management
-- [ ] Learn user and group management
-- [ ] Practice network configuration
-- [ ] Understand disk management and LVM
-- [ ] Write complex shell scripts
+## Pacman Fundamentals
 
-### Phase 4: Advanced User (Month 3+)
-- [ ] Master advanced systemd features
-- [ ] Learn kernel and system tuning
-- [ ] Practice security hardening
-- [ ] Understand container technologies
-- [ ] Automate system administration tasks
+### What is Pacman?
+Pacman (Package Manager) is Arch Linux's package management tool that handles:
+- Package installation
+- Dependency resolution
+- System upgrades
+- Package querying
 
-### Phase 5: Linux Professional
-- [ ] Master performance tuning
-- [ ] Learn advanced networking
-- [ ] Understand high availability
-- [ ] Practice disaster recovery
-- [ ] Master monitoring and alerting
+### Pacman Configuration
 
-## Additional Resources
+#### Main Configuration File
+```bash
+sudo nano /etc/pacman.conf
+```
 
-### Practice Environments
-- **VirtualBox/VMware**: Create virtual machines
-- **Docker**: Lightweight Linux environments
-- **AWS/Azure Free Tier**: Cloud Linux instances
-- **Linux Subsystem for Windows**: WSL2
+#### Key Configuration Sections
+```ini
+# /etc/pacman.conf
 
-### Learning Platforms
-- [Linux Journey](https://linuxjourney.com/)
-- [The Linux Documentation Project](https://tldp.org/)
-- [Linux Foundation Training](https://training.linuxfoundation.org/)
-- [OverTheWire Bandit](https://overthewire.org/wargames/bandit/) - Security-focused practice
+[options]
+# Root directory
+RootDir = /
 
-### Essential Tools to Master
-- **Text Editors**: vim, nano, emacs
-- **Terminal Multiplexers**: tmux, screen
-- **Version Control**: git
-- **Monitoring**: htop, nethogs, iftop
-- **Networking**: netcat, tcpdump, wireshark
+# Package database path
+DBPath = /var/lib/pacman/
 
-This comprehensive Linux fundamentals guide provides everything needed to go from complete beginner to proficient Linux user. Start with the basics, practice regularly, and gradually work through the more advanced topics. Remember that mastery comes with consistent practice and real-world application!
+# Cache directory
+CacheDir = /var/cache/pacman/pkg/
+
+# Log file
+LogFile = /var/log/pacman.log
+
+# Architecture (auto-detected)
+# Architecture = auto
+
+# Skip packages with broken dependencies
+# IgnorePkg = 
+
+# Skip package groups
+# IgnoreGroup =
+
+# Don't upgrade these packages
+# NoUpgrade =
+
+# NoExtract for files that should not be upgraded
+
+# Repository directories
+Include = /etc/pacman.d/mirrorlist
+
+# Color output
+Color
+
+# Progress bars
+ILoveCandy
+
+# Parallel downloads
+ParallelDownloads = 5
+
+[core]
+Include = /etc/pacman.d/mirrorlist
+
+[extra]
+Include = /etc/pacman.d/mirrorlist
+
+[community]
+Include = /etc/pacman.d/mirrorlist
+
+# Add multilib for 32-bit support on 64-bit systems
+[multilib]
+Include = /etc/pacman.d/mirrorlist
+```
+
+### Mirror Management
+
+#### Generate Mirrorlist
+```bash
+# Backup original mirrorlist
+sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.backup
+
+# Generate sorted mirrorlist by speed
+sudo pacman-mirrors --fasttrack
+
+# Or manually update mirrors
+sudo reflector --country 'United States' --age 12 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+
+# Update package database with new mirrors
+sudo pacman -Syy
+```
+
+#### Manual Mirror Editing
+```bash
+sudo nano /etc/pacman.d/mirrorlist
+
+# Example entries:
+# Server = https://mirror.example.com/archlinux/$repo/os/$arch
+# Server = https://us.mirror.archlinux.org/$repo/os/$arch
+```
+
+## Package Management
+
+### Basic Package Operations
+
+#### Installing Packages
+```bash
+# Install a single package
+sudo pacman -S package_name
+
+# Install multiple packages
+sudo pacman -S package1 package2 package3
+
+# Install without confirming
+sudo pacman -S --noconfirm package_name
+
+# Install and skip dependency checks (not recommended)
+sudo pacman -Sdd package_name
+
+# Install a package group
+sudo pacman -S gnome
+sudo pacman -S kde-applications
+
+# List available groups
+pacman -Sg
+pacman -Sg gnome
+```
+
+#### Removing Packages
+```bash
+# Remove package, keep dependencies
+sudo pacman -R package_name
+
+# Remove package with dependencies
+sudo pacman -Rs package_name
+
+# Remove package, dependencies, and configuration files
+sudo pacman -Rns package_name
+
+# Remove orphaned dependencies
+sudo pacman -Rns $(pacman -Qdtq)
+
+# Remove package and all packages that depend on it
+sudo pacman -Rsc package_name
+
+# Remove package but keep configuration files
+sudo pacman -R package_name
+```
+
+#### Updating System
+```bash
+# Update package database
+sudo pacman -Sy
+
+# Upgrade all packages
+sudo pacman -Su
+
+# Sync database and upgrade (recommended)
+sudo pacman -Syu
+
+# Full system upgrade
+sudo pacman -Syyu
+
+# Download updates without installing
+sudo pacman -Syw
+
+# Upgrade specific package
+sudo pacman -S package_name
+```
+
+### Querying Packages
+
+#### Local Package Information
+```bash
+# List all installed packages
+pacman -Q
+
+# List explicitly installed packages
+pacman -Qe
+
+# List orphaned packages (dependencies no longer needed)
+pacman -Qdt
+
+# List packages not in repositories
+pacman -Qm
+
+# List packages from repositories
+pacman -Qn
+
+# Check if a package is installed
+pacman -Q package_name
+
+# Show detailed information about installed package
+pacman -Qi package_name
+
+# List files owned by a package
+pacman -Ql package_name
+
+# Find which package owns a file
+pacman -Qo /path/to/file
+
+# Show dependency tree
+pacman -Qi package_name | grep "Depends On"
+pactree package_name
+
+# Show reverse dependencies
+pactree -r package_name
+```
+
+#### Repository Package Information
+```bash
+# Search for packages in repositories
+pacman -Ss search_term
+
+# Show detailed information about available package
+pacman -Si package_name
+
+# List all available packages
+pacman -Sl
+
+# List files in a package (without installing)
+pacman -Qpl package_name
+```
+
+### Package Groups
+
+#### Working with Groups
+```bash
+# List all available groups
+pacman -Sg
+
+# Show packages in a group
+pacman -Sg group_name
+
+# Install a group
+sudo pacman -S group_name
+
+# Install specific packages from a group
+sudo pacman -S group_name-package1 group_name-package2
+
+# Common groups:
+sudo pacman -S base-devel        # Essential development tools
+sudo pacman -S gnome             # GNOME desktop
+sudo pacman -S kde-applications  # KDE applications
+sudo pacman -S xfce4             # XFCE desktop
+sudo pacman -S networkmanager    # Network management
+```
+
+## Repository Management
+
+### Official Repositories
+
+#### Core Repositories
+- **core**: Fundamental Arch Linux packages
+- **extra**: Additional Arch Linux packages
+- **community**: Packages voted in by community
+- **multilib**: 32-bit libraries on 64-bit systems
+
+#### Enabling Multilib (64-bit systems)
+```bash
+# Edit pacman.conf
+sudo nano /etc/pacman.conf
+
+# Uncomment or add:
+[multilib]
+Include = /etc/pacman.d/mirrorlist
+
+# Update database
+sudo pacman -Syy
+```
+
+### Custom Repositories
+
+#### Adding Custom Repositories
+```ini
+# Add to /etc/pacman.conf
+
+# Example: Arch Linux CN repository
+[archlinuxcn]
+Server = https://repo.archlinuxcn.org/$arch
+
+# Example: Chaotic AUR
+[chaotic-aur]
+Server = https://cdn-mirror.chaotic.cx/chaotic-aur/$arch
+```
+
+#### Repository Signing Keys
+```bash
+# Import repository signing keys
+sudo pacman -S archlinuxcn-keyring
+sudo pacman -S chaotic-aur-keyring
+
+# Or manually import
+sudo pacman-key --recv-keys KEY_ID
+sudo pacman-key --lsign-key KEY_ID
+```
+
+## Advanced Pacman Usage
+
+### Package Cache Management
+
+#### Cache Operations
+```bash
+# Clean all cached packages
+sudo pacman -Scc
+
+# Clean older versions from cache (keep latest)
+sudo pacman -Sc
+
+# List cached packages
+ls /var/cache/pacman/pkg/
+
+# Install from local cache
+sudo pacman -U /var/cache/pacman/pkg/package-name.pkg.tar.zst
+
+# Download package without installing
+pacman -Sw package_name
+
+# Show cache statistics
+du -sh /var/cache/pacman/pkg/
+pacman -Q --cached
+```
+
+#### Automatic Cache Cleaning
+```bash
+# Install pacman-contrib for additional tools
+sudo pacman -S pacman-contrib
+
+# Clean cache keeping only recent versions
+paccache -r
+
+# Remove all but 3 recent versions of each package
+paccache -rk3
+
+# Remove all cached versions of uninstalled packages
+paccache -ruk0
+
+# Set up automatic cleanup with systemd timer
+sudo systemctl enable paccache.timer
+sudo systemctl start paccache.timer
+```
+
+### Package Building and Extraction
+
+#### Download and Extract Packages
+```bash
+# Download package source
+asp checkout package_name
+
+# Or using git
+git clone https://git.archlinux.org/svntogit/packages/package_name.git
+
+# Extract installed package
+pacman -Ql package_name > package_files.txt
+
+# Extract package without installing
+tar -tf package_name.pkg.tar.zst
+```
+
+#### Manual Package Installation
+```bash
+# Install local package file
+sudo pacman -U package_name.pkg.tar.zst
+
+# Install package without dependencies
+sudo pacman -U --nodeps package_name.pkg.tar.zst
+
+# Force package installation (overwrite conflicts)
+sudo pacman -U --force package_name.pkg.tar.zst
+
+# Test installation (dry run)
+sudo pacman -U --print package_name.pkg.tar.zst
+```
+
+### Dependency Management
+
+#### Dependency Queries
+```bash
+# Show package dependencies
+pacman -Si package_name | grep "Depends On"
+pactree package_name
+
+# Show reverse dependencies
+pactree -r package_name
+
+# List explicitly installed packages
+pacman -Qe
+
+# List dependencies installed automatically
+pacman -Qd
+
+# Find orphaned packages
+pacman -Qdt
+
+# Find packages that could be orphaned
+pacman -Qdtt
+```
+
+#### Dependency Resolution
+```bash
+# Mark package as explicitly installed
+sudo pacman -D --asexplicit package_name
+
+# Mark package as dependency
+sudo pacman -D --asdeps package_name
+
+# Check why a package was installed
+pacman -Qi package_name | grep "Install Reason"
+```
+
+## AUR (Arch User Repository)
+
+### What is AUR?
+The AUR is a community-driven repository for Arch users. It contains package descriptions (PKGBUILDs) that allow you to compile packages from source.
+
+### AUR Helpers
+
+#### yay (Recommended)
+```bash
+# Install yay
+git clone https://aur.archlinux.org/yay.git
+cd yay
+makepkg -si
+
+# Using yay
+yay -S package_name              # Install from AUR
+yay -Syu                         # Update system and AUR packages
+yay -Ss search_term              # Search AUR and official repos
+yay -Qu                          # List available updates
+yay -Yc                          # Clean unneeded dependencies
+yay -Ps                          # Print statistics
+```
+
+#### paru (Alternative)
+```bash
+# Install paru
+git clone https://aur.archlinux.org/paru.git
+cd paru
+makepkg -si
+
+# Using paru
+paru -S package_name
+paru -Syu
+paru -Ss search_term
+```
+
+#### Other AUR Helpers
+```bash
+# trizen
+trizen -S package_name
+
+# pikaur  
+pikaur -S package_name
+
+# aura
+aura -A package_name
+```
+
+### Manual AUR Package Installation
+
+#### Using makepkg
+```bash
+# Install base-devel (required for building)
+sudo pacman -S base-devel git
+
+# Clone AUR package
+git clone https://aur.archlinux.org/package_name.git
+cd package_name
+
+# Build and install
+makepkg -si
+
+# Build without installing
+makepkg
+
+# Build with specific options
+makepkg -s --noconfirm --needed
+
+# Clean build files
+makepkg -c
+```
+
+#### PKGBUILD Structure
+```bash
+# Example PKGBUILD
+pkgname=package-name
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Package description"
+arch=('x86_64')
+url="https://example.com"
+license=('GPL')
+depends=('dependency1' 'dependency2')
+makedepends=('build-tool')
+source=("https://example.com/$pkgname-$pkgver.tar.gz")
+sha256sums=('checksum-here')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}
+```
+
+### AUR Best Practices
+
+#### Security Considerations
+```bash
+# Always check PKGBUILDs before installation
+cat PKGBUILD
+
+# Look for suspicious commands
+grep -E "(curl|wget|chmod|chown)" PKGBUILD
+
+# Verify PGP signatures
+gpg --recv-keys KEY_ID
+
+# Use trusted AUR helpers
+```
+
+#### Maintaining AUR Packages
+```bash
+# Check for updates
+yay -Pu
+
+# Update specific AUR package
+yay -S package_name
+
+# Remove AUR package
+yay -Rns package_name
+
+# View AUR package info
+yay -Si package_name
+```
+
+## System Maintenance
+
+### Regular Maintenance Tasks
+
+#### Update System
+```bash
+# Standard update process
+sudo pacman -Syu
+
+# If kernel updates, reboot recommended
+sudo reboot
+
+# Check for failed services after update
+sudo systemctl --failed
+
+# Check journal for errors
+sudo journalctl -p 3 -xb
+```
+
+#### Cleanup Tasks
+```bash
+# Remove orphaned packages
+sudo pacman -Rns $(pacman -Qdtq)
+
+# Clean package cache
+sudo pacman -Sc
+
+# Clean AUR build files
+rm -rf ~/.cache/yay/*
+# or for paru
+rm -rf ~/.cache/paru/clone/*
+
+# Clean system logs
+sudo journalctl --vacuum-time=2weeks
+
+# Check disk space
+df -h
+du -sh ~/.cache/
+```
+
+### System Health Checks
+
+#### Package Integrity
+```bash
+# Check for missing files
+sudo pacman -Qk
+
+# Check all packages for problems
+sudo pacman -Qkk
+
+# Verify package signatures
+sudo pacman -Q --check
+
+# Reinstall all packages (extreme measure)
+sudo pacman -Qnq | sudo pacman -S -
+```
+
+#### Database Maintenance
+```bash
+# Check database consistency
+sudo pacman -D --asdeps $(pacman -Qq)
+sudo pacman -D --asexplicit $(pacman -Qqe)
+
+# Recreate package database (if corrupted)
+sudo pacman -S --force pacman
+```
+
+### Backup and Restore
+
+#### Package List Backup
+```bash
+# Backup explicitly installed packages
+pacman -Qqe > pkglist.txt
+
+# Backup all packages with versions
+pacman -Qq > full_pkglist.txt
+
+# Restore packages from list
+sudo pacman -S - < pkglist.txt
+
+# Backup AUR packages
+pacman -Qqm > aur_pkglist.txt
+```
+
+#### System Configuration Backup
+```bash
+# Important directories to backup
+/etc/
+/var/
+/home/
+/boot/
+
+# Using rsync for backup
+sudo rsync -aAXv / --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} /path/to/backup/
+```
+
+## Troubleshooting
+
+### Common Issues and Solutions
+
+#### Package Conflicts
+```bash
+# Check for file conflicts
+sudo pacman -Syu --print
+
+# Force package installation (use with caution)
+sudo pacman -S --force package_name
+
+# Remove conflicting package first
+sudo pacman -Rns conflicting_package
+sudo pacman -S desired_package
+```
+
+#### Broken Dependencies
+```bash
+# Fix broken dependencies
+sudo pacman -Syyu
+sudo pacman -S --needed $(pacman -Qq)
+
+# Clear pacman cache and retry
+sudo pacman -Scc
+sudo pacman -Syu
+
+# Manual dependency resolution
+pacman -Qs missing_dependency
+```
+
+#### Signature Issues
+```bash
+# Refresh all keys
+sudo pacman-key --refresh-keys
+
+# Update archlinux-keyring
+sudo pacman -S archlinux-keyring
+
+# Manually import key
+sudo pacman-key --recv-keys KEY_ID
+sudo pacman-key --lsign-key KEY_ID
+
+# Initialize keyring (if completely broken)
+sudo pacman-key --init
+sudo pacman-key --populate archlinux
+```
+
+#### Database Lock Issues
+```bash
+# Remove pacman lock file
+sudo rm /var/lib/pacman/db.lck
+
+# Check for running pacman processes
+ps aux | grep pacman
+
+# Kill stuck pacman processes
+sudo killall pacman
+```
+
+### Recovery Scenarios
+
+#### Pacman Database Corruption
+```bash
+# Reinitialize pacman database
+sudo pacman -S --force pacman
+sudo pacman-key --init
+sudo pacman-key --populate archlinux
+
+# Or restore from backup if available
+sudo cp /var/lib/pacman/local.bak/* /var/lib/pacman/local/
+```
+
+#### Broken System After Update
+```bash
+# Boot from Arch ISO
+# Mount system
+mount /dev/sdXY /mnt
+mount /dev/sdXZ /mnt/boot  # if separate boot partition
+arch-chroot /mnt
+
+# Reinstall core packages
+pacman -S --force base linux linux-firmware
+
+# Update system
+pacman -Syu
+```
+
+### Performance Optimization
+
+#### Pacman Configuration Tweaks
+```ini
+# In /etc/pacman.conf
+
+# Enable parallel downloads
+ParallelDownloads = 5
+
+# Use specific download manager
+# XferCommand = /usr/bin/aria2c --allow-overwrite=true --continue=true --file-allocation=none --log-level=error --max-tries=2 --max-connection-per-server=2 --max-file-not-found=5 --min-split-size=5M --no-conf --remote-time=true --summary-interval=0 --timeout=50 --out=%o %u
+
+# Color and visuals
+Color
+ILoveCandy
+```
+
+#### Mirror Optimization
+```bash
+# Use reflector to get fastest mirrors
+sudo pacman -S reflector
+sudo reflector --country 'United States' --age 12 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+
+# Or use specific countries
+sudo reflector --country France,Germany --age 12 --protocol https --sort rate --save /etc/pacman.d/mirrorlist
+```
+
+## Best Practices
+
+### Update Strategy
+
+#### Regular Updates
+```bash
+# Weekly updates (recommended)
+sudo pacman -Syu
+
+# Check news before major updates
+checkupdates
+cat /var/log/pacman.log | grep -i upgrade
+
+# Subscribe to arch-announce mailing list
+# Or check https://archlinux.org/news/
+```
+
+#### Staged Updates
+```bash
+# Update package database only
+sudo pacman -Sy
+
+# List available updates
+pacman -Qu
+
+# Update specific packages first
+sudo pacman -S package1 package2
+
+# Full system update when ready
+sudo pacman -Su
+```
+
+### Security Practices
+
+#### Package Verification
+```bash
+# Always verify PGP signatures
+sudo pacman -S archlinux-keyring
+sudo pacman-key --populate archlinux
+
+# Check package signatures during installation
+sudo pacman -S --needed package_name
+
+# Verify installed packages
+pacman -Qkk package_name
+```
+
+#### Minimal Installation
+```bash
+# Install only what you need
+sudo pacman -S --needed package_name
+
+# Regularly review installed packages
+pacman -Qe
+
+# Remove unused packages
+sudo pacman -Rns $(pacman -Qdtq)
+```
+
+### Documentation and Help
+
+#### Getting Help
+```bash
+# Read man pages
+man pacman
+man makepkg
+man PKGBUILD
+
+# Arch Wiki (invaluable resource)
+pacman -S arch-wiki-docs
+# Or visit https://wiki.archlinux.org/
+
+# Forums and community
+# https://bbs.archlinux.org/
+```
+
+#### Useful Information Commands
+```bash
+# System information
+neofetch
+inxi -Fxz
+
+# Package information
+pacman -Qi package_name
+pacman -Ql package_name
+
+# Service status
+systemctl status service_name
+journalctl -u service_name
+```
+
+### Automation Scripts
+
+#### System Update Script
+```bash
+#!/bin/bash
+# update-system.sh
+
+echo "Starting system update..."
+
+# Update package database
+sudo pacman -Sy
+
+# Check for updates
+if updates=$(checkupdates); then
+    echo "Available updates:"
+    echo "$updates"
+    echo ""
+    read -p "Proceed with update? (y/N) " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        # Update system
+        sudo pacman -Syu
+        
+        # Clean up
+        sudo pacman -Sc --noconfirm
+        
+        # Remove orphans
+        sudo pacman -Rns $(pacman -Qdtq) --noconfirm 2>/dev/null
+        
+        echo "Update completed!"
+    fi
+else
+    echo "System is up to date!"
+fi
+```
+
+#### Package Backup Script
+```bash
+#!/bin/bash
+# backup-packages.sh
+
+BACKUP_DIR="$HOME/arch-backups"
+DATE=$(date +%Y%m%d)
+
+mkdir -p "$BACKUP_DIR"
+
+# Backup explicitly installed packages
+pacman -Qqe > "$BACKUP_DIR/pkglist-explicit-$DATE.txt"
+
+# Backup AUR packages
+pacman -Qqm > "$BACKUP_DIR/pkglist-aur-$DATE.txt"
+
+# Backup full package list
+pacman -Qq > "$BACKUP_DIR/pkglist-full-$DATE.txt"
+
+echo "Package lists backed up to $BACKUP_DIR"
+```
+
+### Pro Tips
+
+#### Shortcuts and Aliases
+```bash
+# Add to ~/.bashrc or ~/.zshrc
+
+# Pacman aliases
+alias pacup='sudo pacman -Syu'
+alias pacin='sudo pacman -S'
+alias pacrm='sudo pacman -Rns'
+alias pacsearch='pacman -Ss'
+alias pacinfo='pacman -Si'
+alias paclist='pacman -Q'
+alias pacorphans='pacman -Qdt'
+alias pacclean='sudo pacman -Scc'
+
+# AUR helper aliases (if using yay)
+alias yayup='yay -Syu'
+alias yayin='yay -S'
+alias yayrm='yay -Rns'
+
+# System maintenance
+alias update-system='sudo pacman -Syu && yay -Syu && sudo pacman -Sc && yay -Yc'
+```
+
+#### Performance Monitoring
+```bash
+# Monitor pacman downloads
+sudo pacman -Syu --noconfirm 2>&1 | grep -E "(Downloading|%)"
+
+# Check download speeds
+sudo pacman -S speedtest-cli
+speedtest
+
+# Monitor system resources during updates
+htop
+```
