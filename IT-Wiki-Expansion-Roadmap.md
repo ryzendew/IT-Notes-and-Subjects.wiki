@@ -61,11 +61,6 @@ It’s organized by domain to help learners and contributors track progress and 
 - Machine Learning Basics
 - ETL Pipelines & Data Lakes
 
-### 🎓 Career & Certification
-- IT Certifications Overview (CompTIA, Cisco, AWS, Azure)
-- Interview Prep (system design, behavioral, coding)
-- Portfolio Building & GitHub Projects
-
 ---
 
 ## 💡 Want to Contribute?
