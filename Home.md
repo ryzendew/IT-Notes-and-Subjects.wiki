@@ -48,7 +48,3 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 | **Performance** | Core Web Vitals, PWAs, and optimization strategies |
 | **Tooling** | Webpack, Vite, Parcel, and infrastructure as code |
 | **Design Systems** | Component libraries, tokens, and scalable UI architecture |
-
----
-
-Want help generating a **sidebar**, **topic badges**, or a **“Start Here” beginner path** next?
