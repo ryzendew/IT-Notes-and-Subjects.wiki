@@ -1,15 +1,12 @@
-Perfect — with the new **Databases guide** added, here’s your **fully updated GitHub Wiki homepage Markdown**, now reflecting all 14 topics:
-
-```markdown
 # 📚 IT Notes and Subjects Wiki
 
-Welcome to the **IT Notes and Subjects** Wiki — a growing library of beginner-to-advanced guides across web development, networking, DevOps, cloud, tooling, databases, and modern IT practices.
+Welcome to the **IT Notes and Subjects** Wiki — a curated library of beginner-to-advanced guides across web development, networking, DevOps, cloud, tooling, databases, and modern IT practices.
 
 Whether you're a student, self-learner, or professional, this wiki is designed to help you build real-world technical skills with clarity and structure.
 
 ---
 
-## 🧭 Index
+## 🧭 Index by Category
 
 ### 🖥️ Programming & Web Development
 - **[Python Guide for Beginners](https://github.com/ryzendew/subnet-notes/wiki/Python-Guide-for-Beginners)**
@@ -38,20 +35,3 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 
 ### 🧠 Data & Databases
 - **[Databases: SQL vs NoSQL, Indexing, Normalization, Transactions](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Databases:-SQL-vs-NoSQL,-indexing,-normalization,-transactions.)**
-
----
-
-## 📖 Quick Reference Table
-
-| Topic | Description |
-| --- | --- |
-| **Python** | Beginner-friendly guide to Python syntax, logic, and OOP |
-| **HTML & CSS** | From basic structure to advanced layout and styling techniques |
-| **Responsive Design** | Mobile-first strategies, media queries, and accessibility |
-| **Subnetting & Networking** | IP addressing, CIDR, routing, and firewall concepts |
-| **DevOps & CI/CD** | GitHub workflows, pipelines, and automation |
-| **Cloud Platforms** | AWS, Azure, GCP fundamentals and IAM |
-| **Performance** | Core Web Vitals, PWAs, and optimization strategies |
-| **Tooling** | Webpack, Vite, Parcel, and infrastructure as code |
-| **Design Systems** | Component libraries, tokens, and scalable UI architecture |
-| **Databases** | SQL vs NoSQL, indexing, normalization, and transaction control |
