@@ -24,6 +24,17 @@
 21. [System Maintenance](#system-maintenance)
 22. [Troubleshooting](#troubleshooting)
 23. [Best Practices](#best-practices)
+24. [Introduction to Fedora](#introduction-to-fedora)
+25. [DNF Package Manager](#dnf-package-manager)
+26. [RPM Package Management](#rpm-package-management)
+27. [Repository Management](#repository-management)
+28. [System Management with Systemd](#system-management-with-systemd)
+29. [Advanced DNF Usage](#advanced-dnf-usage)
+30. [Third-Party Repositories](#third-party-repositories)
+31. [Flatpak Integration](#flatpak-integration)
+32. [System Maintenance](#system-maintenance)
+33. [Troubleshooting](#troubleshooting)
+34. [Best Practices](#best-practices)
 
 ## Introduction to Linux
 
@@ -3096,4 +3107,1246 @@ speedtest
 
 # Monitor system resources during updates
 htop
+```
+## Introduction to Fedora
+
+### What is Fedora?
+Fedora is a Linux distribution developed by the Fedora Project and sponsored by Red Hat. It's known for being cutting-edge, innovative, and serving as a testbed for technologies that eventually make their way into Red Hat Enterprise Linux (RHEL).
+
+### Fedora Editions
+- **Workstation**: Desktop edition with GNOME as default
+- **Server**: Server-focused edition
+- **IoT**: Internet of Things edition
+- **CoreOS**: Container-optimized edition
+- **Silverblue**: Immutable desktop edition
+
+### Fedora Release Cycle
+- **Releases**: Every 6 months (approx. April and October)
+- **Support**: Each version supported for ~13 months
+- **Upgrades**: Seamless upgrades between versions
+
+### Key Features
+- **SELinux**: Mandatory Access Control enabled by default
+- **Firewalld**: Dynamic firewall management
+- **Systemd**: Modern init system
+- **Wayland**: Default display server (replaces X11)
+- **PipeWire**: Modern audio/video system
+- **Btrfs**: Default filesystem (recent versions)
+
+## DNF Package Manager
+
+### What is DNF?
+DNF (Dandified YUM) is the next-generation version of YUM (Yellowdog Updater Modified). It's the default package manager in Fedora and manages software installation, removal, and updates.
+
+### DNF Configuration
+
+#### Main Configuration File
+```bash
+sudo nano /etc/dnf/dnf.conf
+```
+
+#### Key Configuration Options
+```ini
+# /etc/dnf/dnf.conf
+
+[main]
+gpgcheck=1
+installonly_limit=3
+clean_requirements_on_remove=True
+best=True
+skip_if_unavailable=False
+
+# Keep cached packages
+keepcache=1
+
+# Parallel downloads
+max_parallel_downloads=10
+
+# Exclude packages (e.g., kernel updates)
+# exclude=kernel*
+
+# Use fastest mirror
+fastestmirror=True
+
+# Proxy settings (if needed)
+# proxy=http://proxy.example.com:8080
+# proxy_username=user
+# proxy_password=password
+```
+
+### Basic Package Operations
+
+#### Installing Packages
+```bash
+# Install a single package
+sudo dnf install package_name
+
+# Install multiple packages
+sudo dnf install package1 package2 package3
+
+# Install without confirming
+sudo dnf install -y package_name
+
+# Install and download only
+sudo dnf install --downloadonly package_name
+
+# Reinstall a package
+sudo dnf reinstall package_name
+
+# Install a package group
+sudo dnf groupinstall "Development Tools"
+```
+
+#### Removing Packages
+```bash
+# Remove a package
+sudo dnf remove package_name
+
+# Remove package and dependencies
+sudo dnf autoremove package_name
+
+# Remove orphaned packages
+sudo dnf autoremove
+
+# Remove package and its configuration files
+sudo dnf erase package_name
+
+# Remove package group
+sudo dnf groupremove "Development Tools"
+```
+
+#### Updating System
+```bash
+# Check for available updates
+sudo dnf check-update
+
+# Update all packages
+sudo dnf update
+
+# Update a specific package
+sudo dnf update package_name
+
+# Upgrade to a new release
+sudo dnf system-upgrade download --releasever=40
+sudo dnf system-upgrade reboot
+
+# Security updates only
+sudo dnf update --security
+```
+
+### Querying Packages
+
+#### Local Package Information
+```bash
+# List all installed packages
+dnf list installed
+
+# Check if a package is installed
+dnf list installed package_name
+
+# Show detailed information about installed package
+dnf info package_name
+
+# List files owned by a package
+rpm -ql package_name
+
+# Find which package owns a file
+dnf provides /path/to/file
+
+# Show package dependencies
+dnf repoquery --requires package_name
+
+# Show reverse dependencies
+dnf repoquery --whatrequires package_name
+```
+
+#### Repository Package Information
+```bash
+# Search for packages in repositories
+dnf search search_term
+
+# Show detailed information about available package
+dnf info package_name
+
+# List all available packages
+dnf list available
+
+# List recently added packages
+dnf list recent
+
+# Show package changelog
+dnf changelog package_name
+```
+
+### Package Groups
+
+#### Working with Groups
+```bash
+# List available groups
+dnf group list
+
+# List installed groups
+dnf group list installed
+
+# Show packages in a group
+dnf group info "Development Tools"
+
+# Install a group
+sudo dnf group install "Development Tools"
+
+# Remove a group
+sudo dnf group remove "Development Tools"
+
+# Update a group
+sudo dnf group update "Development Tools"
+```
+
+#### Common Groups
+```bash
+# Development tools
+sudo dnf group install "Development Tools"
+
+# GNOME desktop
+sudo dnf group install "GNOME"
+
+# KDE desktop
+sudo dnf group install "KDE Plasma Workspaces"
+
+# Office suite
+sudo dnf group install "Office/Productivity"
+
+# Multimedia
+sudo dnf group install "Sound and Video"
+```
+
+## RPM Package Management
+
+### RPM Fundamentals
+RPM (Red Hat Package Manager) is the low-level package management system that DNF uses underneath.
+
+### Basic RPM Commands
+
+#### Querying Packages
+```bash
+# Query all installed packages
+rpm -qa
+
+# Query specific package
+rpm -q package_name
+
+# Show package information
+rpm -qi package_name
+
+# List files in package
+rpm -ql package_name
+
+# Which package owns a file?
+rpm -qf /path/to/file
+
+# Verify package integrity
+rpm -V package_name
+
+# Show package dependencies
+rpm -qR package_name
+```
+
+#### Installing and Removing RPMs
+```bash
+# Install local RPM file
+sudo rpm -ivh package.rpm
+
+# Upgrade package
+sudo rpm -Uvh package.rpm
+
+# Force install (ignore dependencies)
+sudo rpm -ivh --nodeps package.rpm
+
+# Remove package
+sudo rpm -e package_name
+
+# Remove package ignoring dependencies
+sudo rpm -e --nodeps package_name
+```
+
+#### RPM Verification
+```bash
+# Verify all packages
+rpm -Va
+
+# Verify specific package
+rpm -V package_name
+
+# Import RPM GPG key
+sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-40-x86_64
+
+# Verify package signature
+rpm --checksig package.rpm
+
+# Check scriptlets in package
+rpm -q --scripts package_name
+```
+
+## Repository Management
+
+### Official Repositories
+
+#### Core Repositories
+- **fedora**: Main Fedora repository
+- **fedora-updates**: Stable updates
+- **fedora-updates-testing**: Testing updates
+- **fedora-modular**: Modularity repositories
+
+#### Viewing Repositories
+```bash
+# List enabled repositories
+dnf repolist
+
+# List all repositories (including disabled)
+dnf repolist all
+
+# Show repository information
+dnf repoinfo fedora
+
+# Show repository statistics
+dnf repostats
+```
+
+### Managing Repositories
+
+#### Repository Configuration
+```bash
+# Repository files location
+ls /etc/yum.repos.d/
+
+# Example repository file: /etc/yum.repos.d/fedora.repo
+[fedora]
+name=Fedora $releasever - $basearch
+#baseurl=http://download.example/pub/fedora/linux/releases/$releasever/Everything/$basearch/os/
+metalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch
+enabled=1
+countme=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-$basearch
+```
+
+#### Enabling/Disabling Repositories
+```bash
+# Enable repository
+sudo dnf config-manager --set-enabled repository_name
+
+# Disable repository
+sudo dnf config-manager --set-disabled repository_name
+
+# Enable specific release version
+sudo dnf config-manager --setopt=releasever=40 --save
+
+# Add new repository
+sudo dnf config-manager --add-repo http://example.com/repo/example.repo
+```
+
+### Repository Priorities
+
+#### Setting Priorities
+```bash
+# Install priorities plugin
+sudo dnf install dnf-plugin-priorities
+
+# Set priority in repository file
+# priority=1 (higher priority) to 99 (lower priority)
+
+# Example: /etc/yum.repos.d/example.repo
+[example-repo]
+name=Example Repository
+baseurl=http://example.com/repo
+enabled=1
+gpgcheck=1
+gpgkey=http://example.com/repo/RPM-GPG-KEY
+priority=50
+```
+
+## System Management with Systemd
+
+### Systemd Basics
+Fedora uses systemd as its init system. Here are Fedora-specific systemd commands and services.
+
+### Service Management
+
+#### Common Fedora Services
+```bash
+# Network management
+sudo systemctl status NetworkManager
+sudo systemctl status firewalld
+
+# SELinux
+sudo systemctl status selinux
+
+# Audio
+sudo systemctl status pipewire
+
+# Display manager
+sudo systemctl status gdm  # GNOME
+sudo systemctl status sddm # KDE
+
+# SSH server
+sudo systemctl status sshd
+```
+
+#### Managing Services
+```bash
+# Start service
+sudo systemctl start service_name
+
+# Stop service
+sudo systemctl stop service_name
+
+# Restart service
+sudo systemctl restart service_name
+
+# Reload service (reload configuration)
+sudo systemctl reload service_name
+
+# Enable service at boot
+sudo systemctl enable service_name
+
+# Disable service at boot
+sudo systemctl disable service_name
+
+# Check service status
+sudo systemctl status service_name
+
+# Mask service (prevent starting)
+sudo systemctl mask service_name
+
+# Unmask service
+sudo systemctl unmask service_name
+```
+
+### System State Management
+
+#### Boot Targets
+```bash
+# Get current target
+systemctl get-default
+
+# Set graphical target (desktop)
+sudo systemctl set-default graphical.target
+
+# Set multi-user target (text mode)
+sudo systemctl set-default multi-user.target
+
+# Switch to different target temporarily
+sudo systemctl isolate multi-user.target
+```
+
+#### System Operations
+```bash
+# Reboot system
+sudo systemctl reboot
+
+# Power off system
+sudo systemctl poweroff
+
+# Suspend system
+sudo systemctl suspend
+
+# Hibernate system
+sudo systemctl hibernate
+
+# Emergency mode
+sudo systemctl emergency
+```
+
+### Journal Management
+
+#### Viewing Logs
+```bash
+# View entire journal
+journalctl
+
+# View logs for specific service
+journalctl -u service_name
+
+# View logs since boot
+journalctl -b
+
+# Follow logs in real-time
+journalctl -f
+
+# View kernel messages
+journalctl -k
+
+# View logs with priority
+journalctl -p err
+journalctl -p warning
+
+# View logs by time
+journalctl --since "2023-01-15 10:00:00"
+journalctl --since "1 hour ago"
+```
+
+#### Journal Maintenance
+```bash
+# Check journal disk usage
+journalctl --disk-usage
+
+# Clean journals older than specified time
+sudo journalctl --vacuum-time=30d
+
+# Limit journal size
+sudo journalctl --vacuum-size=1G
+
+# Set persistent journal limits
+sudo nano /etc/systemd/journald.conf
+# SystemMaxUse=1G
+# SystemMaxFileSize=100M
+```
+
+## Advanced DNF Usage
+
+### Transaction History
+
+#### Viewing History
+```bash
+# Show transaction history
+dnf history
+
+# Show details of specific transaction
+dnf history info 10
+
+# Show package changes in transaction
+dnf history package-list 10
+
+# Show dependencies added in transaction
+dnf history deplist 10
+```
+
+#### Transaction Management
+```bash
+# Undo a transaction
+sudo dnf history undo 10
+
+# Rollback to specific transaction
+sudo dnf history rollback 10
+
+# Repeat a transaction
+sudo dnf history redo 10
+
+# View transaction dependencies
+dnf history userinstalled
+```
+
+### Plugin Management
+
+#### Available Plugins
+```bash
+# List available plugins
+dnf plugin list
+
+# List enabled plugins
+dnf plugin list --enabled
+
+# Install plugin
+sudo dnf install dnf-plugin-name
+
+# Enable/disable plugin
+sudo dnf enable plugin_name
+sudo dnf disable plugin_name
+```
+
+#### Useful Plugins
+```bash
+# Versionlock plugin
+sudo dnf install dnf-plugin-versionlock
+sudo dnf versionlock add package_name
+sudo dnf versionlock list
+sudo dnf versionlock delete package_name
+
+# Download plugin
+sudo dnf install dnf-plugin-download
+dnf download package_name
+
+# Debuginfo plugin
+sudo dnf install dnf-plugin-debuginfo
+sudo dnf debuginfo-install package_name
+```
+
+### Cache Management
+
+#### Cache Operations
+```bash
+# Clean all cache
+sudo dnf clean all
+
+# Clean metadata cache only
+sudo dnf clean metadata
+
+# Clean package cache only
+sudo dnf clean packages
+
+# Clean expired cache
+sudo dnf clean expire-cache
+
+# Make cache (download metadata)
+sudo dnf makecache
+
+# Show cache statistics
+du -sh /var/cache/dnf/
+```
+
+#### Automatic Cache Cleaning
+```bash
+# Set up automatic cleanup
+sudo nano /etc/dnf/dnf.conf
+# keepcache=0  # Set to 0 to disable cache keeping
+
+# Or use systemd timer for cleanup
+sudo systemctl enable dnf-makecache.timer
+sudo systemctl enable dnf-automatic-clean.timer
+```
+
+## Third-Party Repositories
+
+### RPM Fusion
+
+#### Enabling RPM Fusion
+RPM Fusion provides software that Fedora doesn't ship due to licensing or patent issues.
+
+```bash
+# Enable RPM Fusion free repository
+sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+
+# Enable RPM Fusion non-free repository
+sudo dnf install https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+
+# Enable RPM Fusion tainted repositories
+sudo dnf install rpmfusion-free-release-tainted
+sudo dnf install rpmfusion-nonfree-release-tainted
+```
+
+#### RPM Fusion Usage
+```bash
+# Install multimedia codecs
+sudo dnf groupupdate multimedia --setop="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin
+
+# Install sound and video packages
+sudo dnf groupupdate sound-and-video
+
+# Install NVIDIA drivers (if needed)
+sudo dnf install akmod-nvidia
+sudo dnf install xorg-x11-drv-nvidia-cuda
+```
+
+### COPR (Cool Other Package Repo)
+
+#### Using COPR
+COPR is a community-based repository system for Fedora.
+
+```bash
+# Enable a COPR repository
+sudo dnf copr enable user/repository
+
+# Disable a COPR repository
+sudo dnf copr disable user/repository
+
+# List enabled COPR repositories
+dnf repolist | grep copr
+
+# Search COPR repositories
+dnf search --enablerepo="copr:*" package_name
+```
+
+#### Popular COPR Repositories
+```bash
+# Visual Studio Code
+sudo dnf copr enable phracek/PyCharm
+
+# Google Chrome (unofficial)
+sudo dnf copr enable spot/chrome
+
+# Microsoft Visual Studio Code
+sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc
+sudo sh -c 'echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" > /etc/yum.repos.d/vscode.repo'
+sudo dnf install code
+```
+
+### Negativo17 Repositories
+
+#### Multimedia Repositories
+```bash
+# Enable Negativo17 repositories
+sudo dnf config-manager --add-repo=https://negativo17.org/repos/fedora-negativo17.repo
+
+# Install multimedia packages
+sudo dnf install ffmpeg
+sudo dnf install steam
+sudo dnf install nvidia-driver
+```
+
+## Flatpak Integration
+
+### Flatpak Basics
+Flatpak is a universal package format that works across different Linux distributions.
+
+### Setting Up Flatpak
+
+#### Installation and Setup
+```bash
+# Install Flatpak
+sudo dnf install flatpak
+
+# Add Flathub repository (main Flatpak repository)
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# Restart system (recommended after first installation)
+sudo systemctl reboot
+```
+
+#### Flatpak Integration with GNOME Software
+```bash
+# Install GNOME Software Flatpak plugin
+sudo dnf install gnome-software-plugin-flatpak
+
+# Or for KDE
+sudo dnf install plasma-discover-backend-flatpak
+```
+
+### Using Flatpak
+
+#### Basic Commands
+```bash
+# Search for applications
+flatpak search application_name
+
+# Install application
+flatpak install flathub org.gimp.GIMP
+
+# Run application
+flatpak run org.gimp.GIMP
+
+# List installed applications
+flatpak list
+
+# Update all applications
+flatpak update
+
+# Remove application
+flatpak uninstall org.gimp.GIMP
+
+# Show application information
+flatpak info org.gimp.GIMP
+```
+
+#### Advanced Flatpak Usage
+```bash
+# Install specific version
+flatpak install flathub org.gimp.GIMP//stable
+
+# View remote repositories
+flatpak remotes
+
+# View application permissions
+flatpak info -m org.gimp.GIMP
+
+# Override permissions
+flatpak override org.gimp.GIMP --nosocket=wayland
+
+# Run in sandboxed environment
+flatpak run --sandbox org.gimp.GIMP
+```
+
+### System Integration
+
+#### Flatpak System Management
+```bash
+# Install system-wide (requires sudo)
+sudo flatpak install flathub org.gimp.GIMP
+
+# Update system-wide applications
+sudo flatpak update
+
+# Remove system-wide applications
+sudo flatpak uninstall org.gimp.GIMP
+
+# Clean up unused runtimes
+flatpak uninstall --unused
+```
+
+## System Maintenance
+
+### Regular Maintenance Tasks
+
+#### System Updates
+```bash
+# Regular update process
+sudo dnf update
+
+# If kernel updates, reboot recommended
+sudo reboot
+
+# Check for failed services after update
+sudo systemctl --failed
+
+# Check SELinux status
+sudo ausearch -m AVC,USER_AVC,SELINUX_ERR -ts recent
+```
+
+#### Cleanup Tasks
+```bash
+# Remove orphaned packages
+sudo dnf autoremove
+
+# Clean package cache
+sudo dnf clean all
+
+# Remove old kernels (keep only latest 2)
+sudo dnf remove --oldinstallonly --setopt installonly_limit=2
+
+# Clean journal logs
+sudo journalctl --vacuum-time=2weeks
+
+# Clean temporary files
+sudo dnf system-upgrade clean
+sudo rm -rf /var/tmp/*
+```
+
+### System Health Checks
+
+#### Package Integrity
+```bash
+# Verify package integrity
+rpm -Va
+
+# Check for broken dependencies
+sudo dnf check
+
+# Verify repository metadata
+sudo dnf makecache
+
+# Check filesystem
+sudo btrfs scrub start /
+sudo btrfs scrub status /
+```
+
+#### System Monitoring
+```bash
+# Check disk space
+df -h
+dnf system-upgrade disk-usage
+
+# Check memory usage
+free -h
+
+# Check system load
+uptime
+top
+
+# Check network connectivity
+ping -c 4 google.com
+ss -tuln
+```
+
+### Backup and Restore
+
+#### Package List Backup
+```bash
+# Backup installed packages
+dnf list installed > installed_packages.txt
+
+# Backup enabled repositories
+dnf repolist enabled > enabled_repositories.txt
+
+# Backup DNF history
+cp /var/lib/dnf/history.sqlite ~/backup/
+
+# Restore packages from list (after fresh install)
+sudo dnf install $(cat installed_packages.txt | awk '{print $1}')
+```
+
+#### System Configuration Backup
+```bash
+# Important directories to backup
+/etc/
+/var/
+/home/
+/boot/
+/root/
+
+# Using rsync for backup
+sudo rsync -aAXv / --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} /path/to/backup/
+```
+
+#### Timeshift (System Snapshots)
+```bash
+# Install Timeshift
+sudo dnf install timeshift
+
+# Create snapshot
+sudo timeshift --create --comments "Before major update"
+
+# List snapshots
+sudo timeshift --list
+
+# Restore snapshot
+sudo timeshift --restore
+```
+
+## Troubleshooting
+
+### Common Issues and Solutions
+
+#### Package Conflicts
+```bash
+# Check for conflicts
+dnf check
+
+# Resolve conflicts manually
+sudo dnf remove conflicting_package
+sudo dnf install desired_package
+
+# Sometimes, you can use --allowerasing to resolve conflicts
+sudo dnf update --allowerasing
+```
+
+#### Broken Dependencies
+```bash
+# Fix broken dependencies
+sudo dnf check
+sudo dnf distro-sync
+
+# Reinstall broken packages
+sudo dnf reinstall package_name
+
+# Remove problematic packages and reinstall
+sudo dnf remove package_name
+sudo dnf install package_name
+```
+
+#### Repository Issues
+```bash
+# Clear cache and metadata
+sudo dnf clean all
+
+# Refresh metadata
+sudo dnf makecache
+
+# Check repository URLs
+dnf repolist -v
+
+# Temporarily disable a problematic repository
+sudo dnf --disablerepo=problematic_repo update
+```
+
+### Boot Issues
+
+#### Recovery Mode
+```bash
+# At GRUB menu, press 'e' to edit
+# Add to linux line: systemd.unit=rescue.target
+# Or: systemd.unit=emergency.target
+
+# Boot to rescue mode
+sudo systemctl rescue
+
+# Boot to emergency mode
+sudo systemctl emergency
+```
+
+#### Filesystem Repair
+```bash
+# Boot from live USB
+# Check filesystem
+sudo btrfs check /dev/sdXY
+
+# Repair filesystem
+sudo btrfs rescue fix-device-size /dev/sdXY
+sudo btrfs rescue zero-log /dev/sdXY
+
+# For ext4 filesystems
+sudo fsck -y /dev/sdXY
+```
+
+### Performance Issues
+
+#### System Diagnostics
+```bash
+# Check systemd boot time
+systemd-analyze
+systemd-analyze blame
+systemd-analyze critical-chain
+
+# Check for resource-heavy processes
+top
+htop
+iotop
+
+# Check memory usage
+cat /proc/meminfo
+free -h
+
+# Check I/O statistics
+iostat -x 1
+```
+
+#### Performance Optimization
+```bash
+# Enable early loading of microcode
+sudo dnf install intel-ucode  # Intel
+sudo dnf install amd-ucode    # AMD
+
+# Optimize swappiness
+echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf
+
+# Enable zswap (compressed swap in RAM)
+echo 'zswap.enabled=1' | sudo tee -a /etc/modprobe.d/zswap.conf
+```
+
+## Best Practices
+
+### Update Strategy
+
+#### Regular Updates
+```bash
+# Weekly updates (recommended)
+sudo dnf update
+
+# Enable automatic updates (optional)
+sudo dnf install dnf-automatic
+sudo systemctl enable --now dnf-automatic.timer
+
+# Check for security updates regularly
+sudo dnf update --security
+```
+
+#### Staged Updates
+```bash
+# Check what will be updated
+sudo dnf check-update
+
+# Update specific packages first
+sudo dnf update kernel* mesa*
+
+# Full system update when ready
+sudo dnf update
+```
+
+### Security Practices
+
+#### SELinux Management
+```bash
+# Check SELinux status
+sestatus
+
+# Set SELinux to enforcing
+sudo setenforce 1
+
+# Make SELinux enforcing permanent
+sudo nano /etc/selinux/config
+# SELINUX=enforcing
+
+# Troubleshoot SELinux issues
+sudo ausearch -m AVC,USER_AVC -ts recent
+sudo sealert -a /var/log/audit/audit.log
+
+# Generate SELinux policies
+sudo audit2allow -a
+```
+
+#### Firewall Configuration
+```bash
+# Check firewall status
+sudo firewall-cmd --state
+
+# List firewall rules
+sudo firewall-cmd --list-all
+
+# Open a port
+sudo firewall-cmd --add-port=80/tcp --permanent
+sudo firewall-cmd --reload
+
+# Add a service
+sudo firewall-cmd --add-service=http --permanent
+sudo firewall-cmd --reload
+
+# Create custom zone
+sudo firewall-cmd --permanent --new-zone=customzone
+sudo firewall-cmd --reload
+```
+
+### System Optimization
+
+#### DNF Configuration Tuning
+```ini
+# /etc/dnf/dnf.conf optimizations
+
+[main]
+# Faster downloads
+max_parallel_downloads=10
+fastestmirror=True
+
+# Better dependency resolution
+clean_requirements_on_remove=True
+best=True
+
+# Cache management
+keepcache=0  # Set to 1 if you have plenty of disk space
+
+# Exclude problematic packages
+# exclude=kernel* nvidia*
+```
+
+#### Systemd Optimization
+```bash
+# Analyze and optimize boot time
+systemd-analyze
+systemd-analyze blame
+systemd-analyze critical-chain
+
+# Disable unnecessary services
+sudo systemctl disable bluetooth
+sudo systemctl disable cups
+
+# Enable useful services
+sudo systemctl enable fstrim.timer  # SSD optimization
+sudo systemctl enable dnf-makecache.timer
+```
+
+### Documentation and Help
+
+#### Getting Help
+```bash
+# Man pages
+man dnf
+man rpm
+man systemctl
+man journalctl
+
+# Fedora documentation
+dnf install fedora-docs
+# Or visit: https://docs.fedoraproject.org/
+
+# Ask Fedora (community support)
+# https://ask.fedoraproject.org/
+
+# Fedora Forums
+# https://discussion.fedoraproject.org/
+```
+
+#### Useful Information Commands
+```bash
+# System information
+hostnamectl
+neofetch
+inxi -Fxz
+
+# Package information
+dnf info package_name
+rpm -qi package_name
+
+# Service status
+systemctl status service_name
+journalctl -u service_name
+
+# Hardware information
+lscpu
+lsblk
+lspci
+lsusb
+```
+
+### Automation Scripts
+
+#### System Update Script
+```bash
+#!/bin/bash
+# update-system.sh
+
+echo "Starting Fedora system update..."
+
+# Update package database
+sudo dnf check-update
+
+# Apply updates
+sudo dnf update -y
+
+# Clean up
+sudo dnf autoremove -y
+sudo dnf clean all
+
+# Update Flatpak applications
+flatpak update -y
+
+echo "System update completed!"
+```
+
+#### System Health Check Script
+```bash
+#!/bin/bash
+# system-health.sh
+
+echo "=== Fedora System Health Check ==="
+
+# System information
+echo -e "\n--- System Information ---"
+hostnamectl
+echo -e "\nUptime: $(uptime)"
+
+# Disk space
+echo -e "\n--- Disk Space ---"
+df -h
+
+# Memory usage
+echo -e "\n--- Memory Usage ---"
+free -h
+
+# Package health
+echo -e "\n--- Package Health ---"
+sudo dnf check
+
+# Service status
+echo -e "\n--- Failed Services ---"
+sudo systemctl --failed
+
+# SELinux status
+echo -e "\n--- SELinux Status ---"
+sestatus
+
+echo -e "\nHealth check completed!"
+```
+
+### Pro Tips
+
+#### Shortcuts and Aliases
+```bash
+# Add to ~/.bashrc or ~/.zshrc
+
+# DNF aliases
+alias dnfin='sudo dnf install'
+alias dnfrm='sudo dnf remove'
+alias dnfup='sudo dnf update'
+alias dnfse='dnf search'
+alias dnfinfo='dnf info'
+alias dnfls='dnf list installed'
+
+# System maintenance
+alias update-system='sudo dnf update && sudo dnf autoremove && flatpak update'
+alias clean-system='sudo dnf clean all && sudo journalctl --vacuum-time=2weeks'
+
+# Quick system info
+alias sysinfo='hostnamectl && echo && free -h && echo && df -h'
+```
+
+#### Performance Monitoring
+```bash
+# Monitor DNF downloads
+sudo dnf update -y --noconfirm 2>&1 | grep -E "(Downloading|%)"
+
+# Monitor system resources during updates
+sudo dnf update & htop
+
+# Check download speeds
+sudo dnf install speedtest-cli
+speedtest
+
+# Monitor disk I/O during package operations
+sudo dnf update & iotop
 ```
