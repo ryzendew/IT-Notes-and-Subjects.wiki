@@ -1,6 +1,9 @@
+Perfect — with the new **Databases guide** added, here’s your **fully updated GitHub Wiki homepage Markdown**, now reflecting all 14 topics:
+
+```markdown
 # 📚 IT Notes and Subjects Wiki
 
-Welcome to the **IT Notes and Subjects** Wiki — a growing library of beginner-to-advanced guides across web development, networking, DevOps, cloud, and modern IT practices.
+Welcome to the **IT Notes and Subjects** Wiki — a growing library of beginner-to-advanced guides across web development, networking, DevOps, cloud, tooling, databases, and modern IT practices.
 
 Whether you're a student, self-learner, or professional, this wiki is designed to help you build real-world technical skills with clarity and structure.
 
@@ -33,6 +36,9 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 - **[Core Web Vitals & Performance](https://github.com/ryzendew/subnet-notes/wiki/Core-Web-Vitals-&-Performance-Optimization-Complete-Guide)**
 - **[Progressive Web Apps (PWA)](https://github.com/ryzendew/subnet-notes/wiki/Progressive-Web-Apps-(PWA)-Complete-Guide:-Offline-Functionality)**
 
+### 🧠 Data & Databases
+- **[Databases: SQL vs NoSQL, Indexing, Normalization, Transactions](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Databases:-SQL-vs-NoSQL,-indexing,-normalization,-transactions.)**
+
 ---
 
 ## 📖 Quick Reference Table
@@ -48,3 +54,4 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 | **Performance** | Core Web Vitals, PWAs, and optimization strategies |
 | **Tooling** | Webpack, Vite, Parcel, and infrastructure as code |
 | **Design Systems** | Component libraries, tokens, and scalable UI architecture |
+| **Databases** | SQL vs NoSQL, indexing, normalization, and transaction control |
