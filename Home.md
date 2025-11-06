@@ -6,6 +6,12 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 
 ---
 
+## 🗺️ Expansion Roadmap
+
+📌 View the full [IT Wiki Expansion Roadmap](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/IT-Wiki-Expansion-Roadmap)
+
+---
+
 ## 🧭 Index by Category
 
 ### 🖥️ Programming & Web Development
@@ -21,6 +27,7 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 ### 🌐 Networking & Infrastructure
 - **[Subnet Notes for Beginners](https://github.com/ryzendew/subnet-notes/wiki/Subnet-Notes-for-Beginners)**
 - **[Networking Fundamentals](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Networking-Fundamentals:-TCP-IP,-DNS,-DHCP,-Routing,-Switching,-Firewalls)**
+- **[Linux Fundamentals](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Linux-Fundamentals)**
 - **[Virtualization & Containers](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Virtualization-&-Containers:-VMware,-VirtualBox,-Docker,-Container-Orchestration)**
 - **[Infrastructure as Code (IaC)](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Infrastructure-as-Code-(IaC))**
 
