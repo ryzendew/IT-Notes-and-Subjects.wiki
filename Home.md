@@ -14,6 +14,9 @@ Whether you're a student, self-learner, or professional, this wiki is designed t
 
 ## 🧭 Index by Category
 
+### 📐 Math & Fundamentals
+- **[Algebra Complete Guide for Beginners](https://github.com/ryzendew/IT-Notes-and-Subjects/wiki/Algebra-Complete-Guide-for-Beginners)**
+
 ### 🖥️ Programming & Web Development
 - **[Python Guide for Beginners](https://github.com/ryzendew/subnet-notes/wiki/Python-Guide-for-Beginners)**
 - **[HTML From Beginners to Advanced](https://github.com/ryzendew/subnet-notes/wiki/HTML-From-Beginners-to-Advanced)**
