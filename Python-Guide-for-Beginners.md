@@ -22,18 +22,32 @@
 11. [Modules, Packages, and Code Organization](#section-11-modules-packages-and-code-organization)
 12. [Object-Oriented Programming (OOP)](#section-12-object-oriented-programming-oop)
 
-### **Part 3: Advanced Topics (6-9 hours)**
+### **Part 3: Advanced Topics (30-42 hours)**
 13. [Algebra in Python - Advanced Level](#section-13-algebra-in-python---advanced-level)
 14. [Advanced Python Features](#section-14-advanced-features)
 15. [Python for IT: Networking, System Administration, Automation](#section-15-it-applications)
 16. [Working with APIs and Web Services](#section-16-apis)
 17. [Database Operations with Python](#section-17-databases)
 18. [Security and Best Practices](#section-18-security)
+22. [Asynchronous Programming](#section-22-async)
+23. [Testing and Quality Assurance](#section-23-testing)
+24. [Performance Optimization](#section-24-performance)
+25. [Advanced Data Structures and Algorithms](#section-25-data-structures)
+26. [Regular Expressions](#section-26-regex)
+27. [Working with Dates and Times](#section-27-datetime)
+28. [Logging and Monitoring](#section-28-logging)
+29. [Configuration Management](#section-29-config)
+30. [Package Management and Distribution](#section-30-packages)
+31. [Web Development Basics](#section-31-web)
+32. [Data Processing and Analysis](#section-32-data)
 
-### **Part 4: Reference and Troubleshooting**
+### **Part 4: Reference, Troubleshooting, and Advanced Projects**
 19. [Complete Function Reference](#section-19-function-reference)
 20. [Troubleshooting Common Issues](#section-20-troubleshooting-common-issues)
 21. [IT-Specific Python Projects](#section-21-it-specific-python-projects)
+33. [Cloud Integration](#section-33-cloud)
+34. [DevOps Automation](#section-34-devops)
+35. [Advanced IT Projects](#section-35-projects)
 
 ---
 
@@ -5098,6 +5112,4407 @@ print(f"Probability: {prob_under_60:.4f}")
 
 ---
 
+<a name="section-14-advanced-features"></a>
+## Section 14: Advanced Python Features
+**Estimated Time: 2-3 hours**
+
+### Introduction to Advanced Features
+
+Advanced Python features help you write more efficient, elegant, and maintainable code. These aren't just "nice to have" - they're essential for professional IT work. Think of them as power tools: once you learn them, you'll wonder how you ever worked without them!
+
+**Why Advanced Features Matter in IT**:
+- **Decorators**: Add functionality without changing code (logging, timing, retries)
+- **Generators**: Process huge files without running out of memory
+- **Context Managers**: Ensure resources are properly cleaned up
+- **Async/Await**: Handle multiple network operations simultaneously
+- **Comprehensions**: Write cleaner, faster code
+
+### Decorators: Adding Functionality to Functions
+
+**What is a Decorator?**
+A decorator is like a wrapper around a function. It lets you add behavior before or after a function runs, without modifying the function itself.
+
+**Real-World Analogy**: Think of a security guard at a building entrance. The guard (decorator) checks everyone (function calls) before they enter, logs who came in, and might do something after they leave - all without changing what happens inside the building (the function).
+
+**Basic Decorator Syntax**:
+
+```python
+# Simple decorator example
+def my_decorator(func):
+    def wrapper():
+        print("Something is happening before the function is called.")
+        func()
+        print("Something is happening after the function is called.")
+    return wrapper
+
+@my_decorator
+def say_hello():
+    print("Hello!")
+
+say_hello()
+# Output:
+# Something is happening before the function is called.
+# Hello!
+# Something is happening after the function is called.
+```
+
+**IT Example: Timing Decorator**:
+
+```python
+import time
+from functools import wraps
+
+def timer(func):
+    """Decorator that measures how long a function takes to run"""
+    @wraps(func)  # Preserves function metadata
+    def wrapper(*args, **kwargs):
+        start_time = time.time()
+        result = func(*args, **kwargs)
+        end_time = time.time()
+        duration = end_time - start_time
+        print(f"{func.__name__} took {duration:.4f} seconds")
+        return result
+    return wrapper
+
+@timer
+def check_server(server_name):
+    """Simulate checking a server"""
+    time.sleep(0.5)  # Simulate network delay
+    return f"{server_name} is online"
+
+result = check_server("web-01")
+# Output: check_server took 0.5001 seconds
+```
+
+**IT Example: Retry Decorator**:
+
+```python
+import time
+from functools import wraps
+
+def retry(max_attempts=3, delay=1):
+    """Decorator that retries a function if it fails"""
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    if attempt == max_attempts:
+                        raise  # Re-raise on final attempt
+                    print(f"Attempt {attempt} failed: {e}. Retrying in {delay}s...")
+                    time.sleep(delay)
+        return wrapper
+    return decorator
+
+@retry(max_attempts=3, delay=2)
+def connect_to_database():
+    """Simulate database connection that might fail"""
+    import random
+    if random.random() < 0.7:  # 70% chance of failure
+        raise ConnectionError("Database connection failed")
+    return "Connected successfully"
+
+# Will retry up to 3 times if connection fails
+result = connect_to_database()
+```
+
+**IT Example: Logging Decorator**:
+
+```python
+import logging
+from functools import wraps
+from datetime import datetime
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+def log_function_call(func):
+    """Decorator that logs function calls"""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        logger.info(f"Calling {func.__name__} with args={args}, kwargs={kwargs}")
+        try:
+            result = func(*args, **kwargs)
+            logger.info(f"{func.__name__} completed successfully")
+            return result
+        except Exception as e:
+            logger.error(f"{func.__name__} failed with error: {e}")
+            raise
+    return wrapper
+
+@log_function_call
+def backup_database(db_name):
+    """Simulate database backup"""
+    print(f"Backing up {db_name}...")
+    return f"Backup of {db_name} completed"
+
+backup_database("production_db")
+# Logs: INFO - Calling backup_database with args=('production_db',), kwargs={}
+```
+
+**IT Example: Authorization Decorator**:
+
+```python
+from functools import wraps
+
+def require_admin(func):
+    """Decorator that checks if user is admin"""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        # In real code, check actual user permissions
+        user_role = kwargs.get('user_role', 'user')
+        if user_role != 'admin':
+            raise PermissionError("Admin access required")
+        return func(*args, **kwargs)
+    return wrapper
+
+@require_admin
+def delete_server(server_name, user_role):
+    """Delete a server (admin only)"""
+    print(f"Deleting server {server_name}...")
+    return f"Server {server_name} deleted"
+
+# This will work
+delete_server("old-server", user_role="admin")
+
+# This will raise PermissionError
+# delete_server("old-server", user_role="user")
+```
+
+**Multiple Decorators**:
+
+```python
+@timer
+@log_function_call
+@retry(max_attempts=3)
+def critical_operation():
+    """Operation with multiple decorators"""
+    print("Performing critical operation...")
+    return "Success"
+
+# Decorators are applied from bottom to top:
+# 1. First retry is applied
+# 2. Then logging
+# 3. Then timing
+```
+
+### Generators: Memory-Efficient Iteration
+
+**What is a Generator?**
+A generator is a function that returns an iterator. Instead of creating a list and storing all values in memory, it generates values one at a time as you need them.
+
+**Why Generators Matter in IT**:
+- Process huge log files without running out of memory
+- Read large database result sets efficiently
+- Generate infinite sequences (like monitoring data)
+- Save memory when working with large datasets
+
+**Basic Generator**:
+
+```python
+def countdown(n):
+    """Generator that counts down from n to 1"""
+    while n > 0:
+        yield n  # yield instead of return
+        n -= 1
+
+# Use the generator
+for number in countdown(5):
+    print(number)
+# Output: 5, 4, 3, 2, 1
+
+# Or get values one at a time
+gen = countdown(3)
+print(next(gen))  # 3
+print(next(gen))  # 2
+print(next(gen))  # 1
+# print(next(gen))  # StopIteration error
+```
+
+**IT Example: Reading Large Log Files**:
+
+```python
+def read_large_log_file(filename):
+    """Generator that reads a log file line by line"""
+    with open(filename, 'r') as file:
+        for line in file:
+            yield line.strip()
+
+# Process 1GB log file without loading it all into memory
+for line in read_large_log_file("huge_server.log"):
+    if "ERROR" in line:
+        print(f"Found error: {line}")
+    # Process one line at a time - memory efficient!
+```
+
+**IT Example: Processing Server List**:
+
+```python
+def server_generator(server_names):
+    """Generator that processes servers one at a time"""
+    for server in server_names:
+        # Simulate checking server
+        status = "online"  # In real code: actual check
+        yield {"name": server, "status": status}
+
+servers = ["web-01", "web-02", "web-03", "db-01", "cache-01"]
+
+# Process servers one at a time
+for server_info in server_generator(servers):
+    print(f"{server_info['name']}: {server_info['status']}")
+```
+
+**Generator Expressions** (Like List Comprehensions):
+
+```python
+# List comprehension (creates entire list in memory)
+squares_list = [x**2 for x in range(1000000)]  # Uses lots of memory
+
+# Generator expression (generates on demand)
+squares_gen = (x**2 for x in range(1000000))  # Uses minimal memory
+
+# Use generator expression
+for square in squares_gen:
+    if square > 100:
+        break  # Stop early - never generated the rest!
+    print(square)
+
+# IT Example: Filter log entries
+log_lines = ("ERROR: Connection failed", "INFO: Server started", "ERROR: Timeout")
+
+# Generator expression - memory efficient
+error_lines = (line for line in log_lines if "ERROR" in line)
+
+for error in error_lines:
+    print(error)
+```
+
+**IT Example: Infinite Monitoring Data**:
+
+```python
+import time
+import random
+
+def monitor_cpu_usage():
+    """Generator that yields CPU usage continuously"""
+    while True:
+        cpu_usage = random.uniform(0, 100)  # Simulate CPU reading
+        yield cpu_usage
+        time.sleep(1)  # Wait 1 second
+
+# Monitor CPU for 5 readings
+monitor = monitor_cpu_usage()
+for i in range(5):
+    cpu = next(monitor)
+    print(f"CPU Usage: {cpu:.1f}%")
+    if cpu > 80:
+        print("WARNING: High CPU usage!")
+```
+
+### Context Managers: Proper Resource Management
+
+**What is a Context Manager?**
+A context manager ensures that setup and cleanup code runs properly, even if errors occur. The `with` statement uses context managers.
+
+**Why Context Managers Matter in IT**:
+- Always close files, even if errors occur
+- Always close database connections
+- Always release network resources
+- Prevent resource leaks
+
+**Built-in Context Managers**:
+
+```python
+# File handling (we've seen this)
+with open("data.txt", "r") as file:
+    content = file.read()
+# File automatically closed, even if error occurs
+
+# Multiple context managers
+with open("input.txt", "r") as infile, open("output.txt", "w") as outfile:
+    data = infile.read()
+    outfile.write(data.upper())
+# Both files closed automatically
+```
+
+**Creating Custom Context Managers**:
+
+```python
+class DatabaseConnection:
+    """Custom context manager for database connections"""
+    
+    def __init__(self, db_name):
+        self.db_name = db_name
+        self.connection = None
+    
+    def __enter__(self):
+        """Called when entering 'with' block"""
+        print(f"Connecting to {self.db_name}...")
+        # In real code: self.connection = connect_to_db(self.db_name)
+        self.connection = f"Connection to {self.db_name}"
+        return self.connection
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Called when exiting 'with' block"""
+        print(f"Closing connection to {self.db_name}...")
+        self.connection = None
+        # Return False to propagate exceptions, True to suppress them
+        return False
+
+# Use the context manager
+with DatabaseConnection("production_db") as db:
+    print(f"Using: {db}")
+    # Database operations here
+# Connection automatically closed, even if error occurs
+```
+
+**IT Example: Server Connection Context Manager**:
+
+```python
+import socket
+
+class ServerConnection:
+    """Context manager for server connections"""
+    
+    def __init__(self, host, port):
+        self.host = host
+        self.port = port
+        self.sock = None
+    
+    def __enter__(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.connect((self.host, self.port))
+        print(f"Connected to {self.host}:{self.port}")
+        return self.sock
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.sock:
+            self.sock.close()
+            print(f"Disconnected from {self.host}:{self.port}")
+        return False
+
+# Use it
+with ServerConnection("192.168.1.1", 22) as connection:
+    # Send data
+    connection.send(b"Hello server")
+    # Connection automatically closed
+```
+
+**IT Example: Timing Context Manager**:
+
+```python
+import time
+from contextlib import contextmanager
+
+@contextmanager
+def timer(operation_name):
+    """Context manager that times an operation"""
+    start_time = time.time()
+    print(f"Starting {operation_name}...")
+    try:
+        yield
+    finally:
+        end_time = time.time()
+        duration = end_time - start_time
+        print(f"{operation_name} completed in {duration:.4f} seconds")
+
+# Use it
+with timer("Database backup"):
+    # Simulate backup operation
+    time.sleep(2)
+    print("Backup in progress...")
+# Automatically prints timing information
+```
+
+**IT Example: Temporary Configuration**:
+
+```python
+from contextlib import contextmanager
+import os
+
+@contextmanager
+def temporary_env_var(key, value):
+    """Temporarily set an environment variable"""
+    old_value = os.environ.get(key)
+    os.environ[key] = value
+    try:
+        yield
+    finally:
+        if old_value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = old_value
+
+# Temporarily change environment
+with temporary_env_var("DEBUG", "1"):
+    print(f"DEBUG is {os.environ.get('DEBUG')}")
+# DEBUG is automatically restored
+```
+
+### Comprehensions: Elegant Data Creation
+
+**List Comprehensions** (Advanced Patterns):
+
+```python
+# Basic list comprehension
+squares = [x**2 for x in range(10)]
+# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+
+# With condition
+evens = [x for x in range(20) if x % 2 == 0]
+# [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+
+# IT Example: Generate server names
+servers = [f"web-{i:02d}" for i in range(1, 11)]
+# ['web-01', 'web-02', ..., 'web-10']
+```
+
+**Dictionary Comprehensions**:
+
+```python
+# Create dictionary from list
+servers = ["web-01", "web-02", "web-03"]
+server_dict = {name: f"192.168.1.{i+1}" for i, name in enumerate(servers)}
+# {'web-01': '192.168.1.1', 'web-02': '192.168.1.2', 'web-03': '192.168.1.3'}
+
+# With condition
+online_servers = {name: "online" for name in servers if name.startswith("web")}
+
+# IT Example: Status mapping
+server_statuses = ["web-01", "web-02", "db-01"]
+status_map = {server: "online" if "web" in server else "offline" 
+              for server in server_statuses}
+```
+
+**Set Comprehensions**:
+
+```python
+# Create set from list (removes duplicates)
+numbers = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4]
+unique = {x for x in numbers}
+# {1, 2, 3, 4}
+
+# IT Example: Unique services
+all_services = ["http", "https", "ssh", "http", "https", "ftp"]
+unique_services = {service for service in all_services}
+# {'http', 'https', 'ssh', 'ftp'}
+```
+
+**Nested Comprehensions**:
+
+```python
+# Nested list comprehension
+matrix = [[i*j for j in range(3)] for i in range(3)]
+# [[0, 0, 0], [0, 1, 2], [0, 2, 4]]
+
+# IT Example: Server resource matrix
+servers = ["web-01", "web-02"]
+resources = ["CPU", "RAM", "Disk"]
+resource_matrix = [[f"{server}-{resource}" for resource in resources] 
+                    for server in servers]
+# [['web-01-CPU', 'web-01-RAM', 'web-01-Disk'], 
+#  ['web-02-CPU', 'web-02-RAM', 'web-02-Disk']]
+```
+
+### Functional Programming Concepts
+
+**map() Function**:
+
+```python
+# Apply function to every item in iterable
+numbers = [1, 2, 3, 4, 5]
+squared = list(map(lambda x: x**2, numbers))
+# [1, 4, 9, 16, 25]
+
+# IT Example: Convert server names to uppercase
+servers = ["web-01", "web-02", "db-01"]
+uppercase = list(map(str.upper, servers))
+# ['WEB-01', 'WEB-02', 'DB-01']
+```
+
+**filter() Function**:
+
+```python
+# Filter items based on condition
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+evens = list(filter(lambda x: x % 2 == 0, numbers))
+# [2, 4, 6, 8, 10]
+
+# IT Example: Filter online servers
+servers = [
+    {"name": "web-01", "status": "online"},
+    {"name": "web-02", "status": "offline"},
+    {"name": "db-01", "status": "online"}
+]
+online = list(filter(lambda s: s["status"] == "online", servers))
+# [{'name': 'web-01', 'status': 'online'}, {'name': 'db-01', 'status': 'online'}]
+```
+
+**reduce() Function**:
+
+```python
+from functools import reduce
+
+# Reduce iterable to single value
+numbers = [1, 2, 3, 4, 5]
+sum_result = reduce(lambda x, y: x + y, numbers)
+# 15
+
+# IT Example: Calculate total server capacity
+server_capacities = [100, 150, 200, 250]
+total_capacity = reduce(lambda x, y: x + y, server_capacities)
+# 700
+```
+
+### Closures and Nested Functions
+
+**What is a Closure?**
+A closure is a function that remembers variables from its enclosing scope, even after the outer function has finished executing.
+
+```python
+def create_multiplier(factor):
+    """Factory function that creates multiplier functions"""
+    def multiplier(number):
+        return number * factor
+    return multiplier
+
+# Create specific multiplier functions
+double = create_multiplier(2)
+triple = create_multiplier(3)
+
+print(double(5))  # 10
+print(triple(5))  # 15
+
+# IT Example: Create server checkers
+def create_server_checker(timeout):
+    """Factory function that creates server checkers with specific timeout"""
+    def check_server(server_name):
+        print(f"Checking {server_name} with {timeout}s timeout...")
+        # In real code: actual check with timeout
+        return f"{server_name} checked"
+    return check_server
+
+# Create checkers with different timeouts
+quick_check = create_server_checker(5)
+thorough_check = create_server_checker(30)
+
+quick_check("web-01")
+thorough_check("db-01")
+```
+
+### Partial Functions
+
+**Partial Functions** allow you to "freeze" some arguments of a function:
+
+```python
+from functools import partial
+
+def connect_to_server(host, port, timeout, ssl):
+    """Connect to server with all parameters"""
+    print(f"Connecting to {host}:{port} with timeout={timeout}, ssl={ssl}")
+    return "Connected"
+
+# Create partial function with some arguments pre-filled
+connect_secure = partial(connect_to_server, timeout=30, ssl=True)
+
+# Now only need to provide host and port
+connect_secure("example.com", 443)
+# Equivalent to: connect_to_server("example.com", 443, timeout=30, ssl=True)
+```
+
+### Complete Advanced Features Example
+
+```python
+# advanced_features_demo.py
+# Complete example using all advanced features
+
+import time
+from functools import wraps, partial
+from contextlib import contextmanager
+
+# Decorator: Timing
+def timer(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        duration = time.time() - start
+        print(f"⏱️  {func.__name__} took {duration:.3f}s")
+        return result
+    return wrapper
+
+# Decorator: Retry
+def retry(max_attempts=3):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    if attempt == max_attempts:
+                        raise
+                    print(f"⚠️  Attempt {attempt} failed, retrying...")
+                    time.sleep(1)
+        return wrapper
+    return decorator
+
+# Generator: Process servers
+def server_processor(servers):
+    """Generator that processes servers one at a time"""
+    for server in servers:
+        yield f"Processing {server}..."
+        time.sleep(0.1)  # Simulate work
+
+# Context Manager: Resource management
+@contextmanager
+def managed_resource(resource_name):
+    print(f"🔓 Acquiring {resource_name}...")
+    try:
+        yield resource_name
+    finally:
+        print(f"🔒 Releasing {resource_name}...")
+
+# Using all features together
+@timer
+@retry(max_attempts=3)
+def process_servers(servers):
+    """Process list of servers"""
+    with managed_resource("server_pool"):
+        results = []
+        for status in server_processor(servers):
+            results.append(status)
+        return results
+
+# Usage
+servers = ["web-01", "web-02", "db-01"]
+results = process_servers(servers)
+for result in results:
+    print(result)
+```
+
+### Practice Exercises
+
+**Exercise 1: Create a Decorator**
+```python
+# Create a decorator that:
+# - Logs function name and arguments
+# - Measures execution time
+# - Handles exceptions gracefully
+# - Returns the result
+```
+
+**Exercise 2: Create a Generator**
+```python
+# Create a generator that:
+# - Reads a large file line by line
+# - Filters lines containing "ERROR"
+# - Yields only error lines
+# - Processes without loading entire file into memory
+```
+
+**Exercise 3: Create a Context Manager**
+```python
+# Create a context manager that:
+# - Opens a database connection
+# - Ensures connection is closed
+# - Handles errors properly
+# - Logs connection lifecycle
+```
+
+### Section Summary
+
+- ✅ Decorators: Add functionality without modifying code
+- ✅ Generators: Memory-efficient iteration
+- ✅ Context Managers: Proper resource management
+- ✅ Comprehensions: Elegant data creation
+- ✅ Functional Programming: map, filter, reduce
+- ✅ Closures: Functions that remember their environment
+- ✅ Partial Functions: Pre-fill function arguments
+- ✅ Magic Methods: Customize object behavior
+- ✅ Property Decorators: Attribute-like methods with validation
+- ✅ Iterators vs Iterables: Understanding iteration
+- ✅ Descriptors: Advanced attribute control
+- ✅ Metaclasses: Classes of classes (advanced)
+
+### Magic Methods (Dunder Methods)
+
+**What are Magic Methods?**
+Magic methods (also called dunder methods because they have double underscores) let you define how objects behave with built-in operations like `+`, `==`, `len()`, etc.
+
+**Common Magic Methods**:
+
+```python
+class Server:
+    def __init__(self, name, ip, port=80):
+        self.name = name
+        self.ip = ip
+        self.port = port
+    
+    def __str__(self):
+        """String representation (for users)"""
+        return f"Server: {self.name} ({self.ip}:{self.port})"
+    
+    def __repr__(self):
+        """String representation (for developers)"""
+        return f"Server(name='{self.name}', ip='{self.ip}', port={self.port})"
+    
+    def __eq__(self, other):
+        """Define equality (==)"""
+        if not isinstance(other, Server):
+            return False
+        return self.ip == other.ip and self.port == other.port
+    
+    def __len__(self):
+        """Define len() behavior"""
+        return len(self.name)
+    
+    def __add__(self, other):
+        """Define + operator"""
+        if isinstance(other, Server):
+            return f"{self.name} + {other.name}"
+        return f"{self.name} + {other}"
+
+# Usage
+server1 = Server("web-01", "192.168.1.1", 80)
+server2 = Server("web-01", "192.168.1.1", 80)
+
+print(server1)  # Server: web-01 (192.168.1.1:80)
+print(repr(server1))  # Server(name='web-01', ip='192.168.1.1', port=80)
+print(server1 == server2)  # True
+print(len(server1))  # 6
+print(server1 + server2)  # web-01 + web-01
+```
+
+**IT Example: Server Comparison**:
+
+```python
+class Server:
+    def __init__(self, name, cpu_usage, memory_usage):
+        self.name = name
+        self.cpu_usage = cpu_usage
+        self.memory_usage = memory_usage
+    
+    def __lt__(self, other):
+        """Less than (<) - compare by CPU usage"""
+        return self.cpu_usage < other.cpu_usage
+    
+    def __gt__(self, other):
+        """Greater than (>) - compare by CPU usage"""
+        return self.cpu_usage > other.cpu_usage
+    
+    def __le__(self, other):
+        """Less than or equal (<=)"""
+        return self.cpu_usage <= other.cpu_usage
+    
+    def __ge__(self, other):
+        """Greater than or equal (>=)"""
+        return self.cpu_usage >= other.cpu_usage
+
+# Usage
+server1 = Server("web-01", 45, 60)
+server2 = Server("web-02", 80, 70)
+
+print(server1 < server2)  # True (45 < 80)
+print(server1 > server2)  # False
+servers = [server2, server1]
+sorted_servers = sorted(servers)  # Sorts by CPU usage
+```
+
+### Property Decorators
+
+**What are Properties?**
+Properties let you use methods like attributes, with automatic getters and setters.
+
+```python
+class Server:
+    def __init__(self, name, ip):
+        self._name = name
+        self._ip = ip
+        self._status = "offline"
+    
+    @property
+    def name(self):
+        """Getter for name"""
+        return self._name
+    
+    @name.setter
+    def name(self, value):
+        """Setter for name with validation"""
+        if not value:
+            raise ValueError("Server name cannot be empty")
+        self._name = value
+    
+    @property
+    def status(self):
+        """Getter for status"""
+        return self._status
+    
+    @status.setter
+    def status(self, value):
+        """Setter for status with validation"""
+        if value not in ["online", "offline", "maintenance"]:
+            raise ValueError(f"Invalid status: {value}")
+        self._status = value
+
+# Usage
+server = Server("web-01", "192.168.1.1")
+print(server.name)  # web-01 (accessed like attribute)
+server.name = "web-02"  # Uses setter
+server.status = "online"  # Uses setter with validation
+# server.status = "invalid"  # Raises ValueError
+```
+
+### Iterators vs Iterables
+
+**What's the Difference?**
+- **Iterable**: An object you can loop over (has `__iter__()`)
+- **Iterator**: An object that produces values one at a time (has `__next__()`)
+
+```python
+# List is iterable
+my_list = [1, 2, 3]
+for item in my_list:  # my_list is iterable
+    print(item)
+
+# Create iterator from iterable
+my_iterator = iter(my_list)  # Creates iterator
+print(next(my_iterator))  # 1
+print(next(my_iterator))  # 2
+print(next(my_iterator))  # 3
+# print(next(my_iterator))  # Raises StopIteration
+
+# Custom iterator
+class ServerIterator:
+    def __init__(self, servers):
+        self.servers = servers
+        self.index = 0
+    
+    def __iter__(self):
+        return self
+    
+    def __next__(self):
+        if self.index < len(self.servers):
+            server = self.servers[self.index]
+            self.index += 1
+            return server
+        raise StopIteration
+
+# Usage
+servers = ["web-01", "web-02", "db-01"]
+iterator = ServerIterator(servers)
+for server in iterator:
+    print(server)
+```
+
+### Descriptors
+
+**What are Descriptors?**
+Descriptors let you customize attribute access. They're used by properties under the hood.
+
+```python
+class ValidatedIP:
+    """Descriptor that validates IP addresses"""
+    
+    def __init__(self, name):
+        self.name = name
+    
+    def __get__(self, obj, objtype=None):
+        return obj.__dict__.get(self.name)
+    
+    def __set__(self, obj, value):
+        import re
+        pattern = r'^(\d{1,3}\.){3}\d{1,3}$'
+        if not re.match(pattern, value):
+            raise ValueError(f"Invalid IP address: {value}")
+        obj.__dict__[self.name] = value
+
+class Server:
+    ip = ValidatedIP('ip')  # Descriptor
+    
+    def __init__(self, name, ip):
+        self.name = name
+        self.ip = ip  # Uses descriptor's __set__
+
+# Usage
+server = Server("web-01", "192.168.1.1")  # Valid
+# server.ip = "invalid"  # Raises ValueError
+```
+
+### Metaclasses (Advanced)
+
+**What are Metaclasses?**
+Metaclasses are "classes of classes" - they define how classes are created. This is very advanced!
+
+```python
+class ServerMeta(type):
+    """Metaclass that automatically registers servers"""
+    
+    def __new__(cls, name, bases, attrs):
+        # Create the class
+        new_class = super().__new__(cls, name, bases, attrs)
+        
+        # Register it if it has a 'server_type' attribute
+        if 'server_type' in attrs:
+            if not hasattr(cls, '_registry'):
+                cls._registry = {}
+            cls._registry[attrs['server_type']] = new_class
+        
+        return new_class
+
+class WebServer(metaclass=ServerMeta):
+    server_type = 'web'
+    
+    def __init__(self, name):
+        self.name = name
+
+class DatabaseServer(metaclass=ServerMeta):
+    server_type = 'database'
+    
+    def __init__(self, name):
+        self.name = name
+
+# Access registry
+print(ServerMeta._registry)
+# {'web': <class '__main__.WebServer'>, 'database': <class '__main__.DatabaseServer'>}
+```
+
+**Note**: Metaclasses are very advanced. You rarely need them, but they're powerful for frameworks and libraries.
+
+### Practice Exercises
+
+**Exercise 1: Magic Methods**
+```python
+# Create a Server class with magic methods:
+# - __str__ and __repr__
+# - __eq__ for comparison
+# - __lt__ for sorting by CPU usage
+# - __len__ for server name length
+```
+
+**Exercise 2: Properties**
+```python
+# Create a Configuration class with properties:
+# - port (must be 1-65535)
+# - hostname (must be non-empty)
+# - debug (must be boolean)
+```
+
+**Exercise 3: Custom Iterator**
+```python
+# Create an iterator that yields server statuses:
+# - Iterate through servers
+# - Check each server's status
+# - Yield only online servers
+```
+
+**Key IT Applications**:
+- Decorators for logging, timing, retries, authorization
+- Generators for processing large files and datasets
+- Context managers for resource cleanup
+- Comprehensions for data transformation
+- Functional programming for data processing
+
+**Next**: We'll learn Python for networking and system administration!
+
+---
+
+<a name="section-15-it-applications"></a>
+## Section 15: Python for IT: Networking, System Administration, Automation
+**Estimated Time: 2-3 hours**
+
+> **🌐 Related Reading**: For networking fundamentals, see the [Networking Fundamentals](Networking-Fundamentals:-TCP-IP,-DNS,-DHCP,-Routing,-Switching,-Firewalls) guide. For Linux system administration, see [Linux Fundamentals](Linux-Fundamentals).
+
+### Introduction to IT Automation with Python
+
+Python is the go-to language for IT automation because it's simple, powerful, and has libraries for almost everything. In this section, you'll learn to automate real IT tasks that would take hours to do manually.
+
+**What You'll Learn**:
+- Network programming and communication
+- System administration tasks
+- Process and resource management
+- File system operations
+- Running system commands
+- Monitoring and automation
+
+### Network Programming: Socket Module
+
+**What are Sockets?**
+Sockets are endpoints for communication between computers over a network. Think of them like phone lines - one computer calls another, they connect, and exchange information.
+
+**Basic Socket Client**:
+
+```python
+import socket
+
+# Create a socket
+sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# Connect to a server
+server_address = ('192.168.1.1', 80)  # IP and port
+sock.connect(server_address)
+
+# Send data
+message = b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+sock.sendall(message)
+
+# Receive response
+response = sock.recv(4096)
+print(response.decode())
+
+# Close connection
+sock.close()
+```
+
+**Basic Socket Server**:
+
+```python
+import socket
+
+# Create socket
+server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+# Bind to address and port
+server_address = ('localhost', 8080)
+server_socket.bind(server_address)
+
+# Listen for connections
+server_socket.listen(1)
+print("Server listening on port 8080...")
+
+while True:
+    # Wait for connection
+    client_socket, client_address = server_socket.accept()
+    print(f"Connection from {client_address}")
+    
+    # Receive data
+    data = client_socket.recv(1024)
+    print(f"Received: {data.decode()}")
+    
+    # Send response
+    response = b"Message received!"
+    client_socket.sendall(response)
+    
+    # Close client connection
+    client_socket.close()
+```
+
+**IT Example: Port Scanner**:
+
+```python
+import socket
+import sys
+
+def scan_port(host, port, timeout=1):
+    """Scan a single port on a host"""
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(timeout)
+        result = sock.connect_ex((host, port))
+        sock.close()
+        return result == 0  # 0 means connection successful
+    except socket.error:
+        return False
+
+def scan_host(host, ports):
+    """Scan multiple ports on a host"""
+    print(f"Scanning {host}...")
+    open_ports = []
+    
+    for port in ports:
+        if scan_port(host, port):
+            open_ports.append(port)
+            print(f"  Port {port}: OPEN")
+        else:
+            print(f"  Port {port}: CLOSED")
+    
+    return open_ports
+
+# Scan common ports
+common_ports = [22, 80, 443, 3306, 5432]
+open_ports = scan_host("192.168.1.1", common_ports)
+print(f"\nOpen ports: {open_ports}")
+```
+
+### HTTP Requests: requests Library
+
+**Installing requests**:
+```bash
+pip install requests
+```
+
+**Basic GET Request**:
+
+```python
+import requests
+
+# Simple GET request
+response = requests.get("https://api.github.com")
+print(f"Status Code: {response.status_code}")
+print(f"Response: {response.text[:100]}")  # First 100 characters
+```
+
+**IT Example: Check Website Status**:
+
+```python
+import requests
+from datetime import datetime
+
+def check_website(url, timeout=5):
+    """Check if a website is accessible"""
+    try:
+        start_time = datetime.now()
+        response = requests.get(url, timeout=timeout)
+        end_time = datetime.now()
+        
+        duration = (end_time - start_time).total_seconds()
+        
+        return {
+            "url": url,
+            "status": "online" if response.status_code == 200 else "error",
+            "status_code": response.status_code,
+            "response_time": duration,
+            "timestamp": datetime.now().isoformat()
+        }
+    except requests.exceptions.RequestException as e:
+        return {
+            "url": url,
+            "status": "offline",
+            "error": str(e),
+            "timestamp": datetime.now().isoformat()
+        }
+
+# Check multiple websites
+websites = [
+    "https://google.com",
+    "https://github.com",
+    "https://example.com"
+]
+
+for website in websites:
+    result = check_website(website)
+    print(f"{result['url']}: {result['status']} "
+          f"(Response time: {result.get('response_time', 'N/A')}s)")
+```
+
+**IT Example: API Monitoring**:
+
+```python
+import requests
+import time
+import json
+
+def monitor_api(api_url, interval=60):
+    """Monitor an API endpoint continuously"""
+    print(f"Monitoring {api_url} every {interval} seconds...")
+    
+    while True:
+        try:
+            response = requests.get(api_url, timeout=10)
+            
+            if response.status_code == 200:
+                print(f"✓ {time.strftime('%H:%M:%S')} - API is healthy")
+            else:
+                print(f"⚠ {time.strftime('%H:%M:%S')} - API returned {response.status_code}")
+                
+        except requests.exceptions.RequestException as e:
+            print(f"✗ {time.strftime('%H:%M:%S')} - API is down: {e}")
+        
+        time.sleep(interval)
+
+# Uncomment to run (monitors every 60 seconds)
+# monitor_api("https://api.example.com/health")
+```
+
+**POST Request with Data**:
+
+```python
+import requests
+
+# POST request with JSON data
+url = "https://httpbin.org/post"
+data = {
+    "server_name": "web-01",
+    "status": "online",
+    "cpu_usage": 45.5
+}
+
+response = requests.post(url, json=data)
+print(f"Status: {response.status_code}")
+print(f"Response: {response.json()}")
+```
+
+**Request with Headers and Authentication**:
+
+```python
+import requests
+
+# Request with custom headers
+headers = {
+    "User-Agent": "IT-Monitoring-Script/1.0",
+    "Authorization": "Bearer your-token-here"
+}
+
+response = requests.get(
+    "https://api.example.com/servers",
+    headers=headers
+)
+
+print(response.json())
+```
+
+### System Administration: subprocess Module
+
+**Running System Commands**:
+
+```python
+import subprocess
+
+# Run a simple command
+result = subprocess.run(["ls", "-la"], capture_output=True, text=True)
+print(result.stdout)
+
+# Run command and get return code
+result = subprocess.run(["ping", "-c", "4", "google.com"], 
+                        capture_output=True, text=True)
+print(f"Return code: {result.returncode}")
+print(result.stdout)
+```
+
+**IT Example: Check Disk Usage**:
+
+```python
+import subprocess
+import json
+
+def get_disk_usage(path="/"):
+    """Get disk usage for a path"""
+    try:
+        result = subprocess.run(
+            ["df", "-h", path],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Parse output (simplified)
+        lines = result.stdout.strip().split('\n')
+        if len(lines) > 1:
+            parts = lines[1].split()
+            return {
+                "filesystem": parts[0],
+                "size": parts[1],
+                "used": parts[2],
+                "available": parts[3],
+                "use_percent": parts[4],
+                "mounted": parts[5]
+            }
+    except subprocess.CalledProcessError as e:
+        return {"error": str(e)}
+
+# Check disk usage
+disk_info = get_disk_usage("/")
+print(f"Disk Usage: {disk_info.get('use_percent', 'N/A')}")
+print(f"Available: {disk_info.get('available', 'N/A')}")
+```
+
+**IT Example: System Information**:
+
+```python
+import subprocess
+import platform
+
+def get_system_info():
+    """Gather system information"""
+    info = {
+        "os": platform.system(),
+        "os_version": platform.version(),
+        "hostname": platform.node(),
+        "processor": platform.processor(),
+        "python_version": platform.python_version()
+    }
+    
+    # Get uptime (Linux)
+    if platform.system() == "Linux":
+        try:
+            result = subprocess.run(
+                ["uptime"],
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            info["uptime"] = result.stdout.strip()
+        except:
+            info["uptime"] = "N/A"
+    
+    return info
+
+# Display system info
+system_info = get_system_info()
+for key, value in system_info.items():
+    print(f"{key}: {value}")
+```
+
+### Process Management: psutil Library
+
+**Installing psutil**:
+```bash
+pip install psutil
+```
+
+**System Resource Monitoring**:
+
+```python
+import psutil
+import time
+
+def monitor_system_resources(duration=60, interval=5):
+    """Monitor system resources for a duration"""
+    print("Monitoring system resources...")
+    print("=" * 60)
+    
+    start_time = time.time()
+    while time.time() - start_time < duration:
+        # CPU usage
+        cpu_percent = psutil.cpu_percent(interval=1)
+        
+        # Memory usage
+        memory = psutil.virtual_memory()
+        memory_percent = memory.percent
+        
+        # Disk usage
+        disk = psutil.disk_usage('/')
+        disk_percent = disk.percent
+        
+        # Print status
+        print(f"CPU: {cpu_percent:.1f}% | "
+              f"Memory: {memory_percent:.1f}% | "
+              f"Disk: {disk_percent:.1f}%")
+        
+        # Check for high usage
+        if cpu_percent > 80:
+            print("⚠️  WARNING: High CPU usage!")
+        if memory_percent > 80:
+            print("⚠️  WARNING: High memory usage!")
+        if disk_percent > 80:
+            print("⚠️  WARNING: High disk usage!")
+        
+        time.sleep(interval)
+
+# Monitor for 60 seconds, check every 5 seconds
+# monitor_system_resources(duration=60, interval=5)
+```
+
+**Process Management**:
+
+```python
+import psutil
+
+def list_processes():
+    """List all running processes"""
+    processes = []
+    
+    for proc in psutil.process_iter(['pid', 'name', 'cpu_percent', 'memory_percent']):
+        try:
+            processes.append(proc.info)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+    
+    return processes
+
+def find_process_by_name(name):
+    """Find processes by name"""
+    matching = []
+    for proc in psutil.process_iter(['pid', 'name']):
+        try:
+            if name.lower() in proc.info['name'].lower():
+                matching.append(proc.info)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+    return matching
+
+# Find Python processes
+python_procs = find_process_by_name("python")
+print(f"Found {len(python_procs)} Python processes:")
+for proc in python_procs:
+    print(f"  PID {proc['pid']}: {proc['name']}")
+```
+
+**Network Connections**:
+
+```python
+import psutil
+
+def list_network_connections():
+    """List all network connections"""
+    connections = psutil.net_connections(kind='inet')
+    
+    print("Active Network Connections:")
+    print("-" * 60)
+    
+    for conn in connections:
+        if conn.status == 'ESTABLISHED':
+            print(f"PID {conn.pid}: {conn.laddr.ip}:{conn.laddr.port} -> "
+                  f"{conn.raddr.ip if conn.raddr else 'N/A'}:"
+                  f"{conn.raddr.port if conn.raddr else 'N/A'}")
+```
+
+### File System Operations: Advanced
+
+**Recursive Directory Operations**:
+
+```python
+import os
+from pathlib import Path
+
+def find_files_by_extension(directory, extension):
+    """Find all files with a specific extension"""
+    matches = []
+    
+    for root, dirs, files in os.walk(directory):
+        for file in files:
+            if file.endswith(extension):
+                full_path = os.path.join(root, file)
+                matches.append(full_path)
+    
+    return matches
+
+# Find all Python files
+python_files = find_files_by_extension(".", ".py")
+print(f"Found {len(python_files)} Python files")
+for file in python_files[:5]:  # Show first 5
+    print(f"  {file}")
+```
+
+**IT Example: Log File Cleanup**:
+
+```python
+import os
+import time
+from datetime import datetime, timedelta
+
+def cleanup_old_logs(log_directory, days_old=30):
+    """Delete log files older than specified days"""
+    cutoff_date = datetime.now() - timedelta(days=days_old)
+    deleted_count = 0
+    total_size_freed = 0
+    
+    for root, dirs, files in os.walk(log_directory):
+        for file in files:
+            if file.endswith('.log'):
+                file_path = os.path.join(root, file)
+                
+                # Get file modification time
+                mtime = os.path.getmtime(file_path)
+                file_date = datetime.fromtimestamp(mtime)
+                
+                # Delete if older than cutoff
+                if file_date < cutoff_date:
+                    file_size = os.path.getsize(file_path)
+                    os.remove(file_path)
+                    deleted_count += 1
+                    total_size_freed += file_size
+                    print(f"Deleted: {file_path} ({file_size} bytes)")
+    
+    print(f"\nCleanup complete:")
+    print(f"  Files deleted: {deleted_count}")
+    print(f"  Space freed: {total_size_freed / (1024*1024):.2f} MB")
+
+# Clean up logs older than 30 days
+# cleanup_old_logs("/var/log", days_old=30)
+```
+
+### Environment Variables and Configuration
+
+**Working with Environment Variables**:
+
+```python
+import os
+
+# Get environment variable
+home_dir = os.getenv("HOME")
+python_path = os.getenv("PYTHONPATH", "Not set")  # With default
+
+# Set environment variable (for current process)
+os.environ["DEBUG"] = "1"
+
+# IT Example: Configuration from environment
+class Config:
+    def __init__(self):
+        self.db_host = os.getenv("DB_HOST", "localhost")
+        self.db_port = int(os.getenv("DB_PORT", "3306"))
+        self.db_user = os.getenv("DB_USER", "admin")
+        self.db_password = os.getenv("DB_PASSWORD", "")
+        self.debug = os.getenv("DEBUG", "0") == "1"
+
+# Use configuration
+config = Config()
+print(f"Database: {config.db_host}:{config.db_port}")
+print(f"Debug mode: {config.debug}")
+```
+
+### Complete IT Automation Example
+
+```python
+# it_automation_demo.py
+# Complete example of IT automation
+
+import os
+import subprocess
+import psutil
+import requests
+from datetime import datetime
+
+class SystemMonitor:
+    """Monitor system health and services"""
+    
+    def __init__(self):
+        self.alerts = []
+    
+    def check_cpu(self, threshold=80):
+        """Check CPU usage"""
+        cpu_percent = psutil.cpu_percent(interval=1)
+        if cpu_percent > threshold:
+            self.alerts.append(f"High CPU: {cpu_percent:.1f}%")
+        return cpu_percent
+    
+    def check_memory(self, threshold=80):
+        """Check memory usage"""
+        memory = psutil.virtual_memory()
+        if memory.percent > threshold:
+            self.alerts.append(f"High Memory: {memory.percent:.1f}%")
+        return memory.percent
+    
+    def check_disk(self, path="/", threshold=80):
+        """Check disk usage"""
+        disk = psutil.disk_usage(path)
+        if disk.percent > threshold:
+            self.alerts.append(f"High Disk Usage: {disk.percent:.1f}%")
+        return disk.percent
+    
+    def check_service(self, service_url, timeout=5):
+        """Check if a web service is responding"""
+        try:
+            response = requests.get(service_url, timeout=timeout)
+            if response.status_code == 200:
+                return True, "Service is online"
+            else:
+                return False, f"Service returned {response.status_code}"
+        except Exception as e:
+            return False, f"Service is down: {e}"
+    
+    def run_health_check(self):
+        """Run complete health check"""
+        print("=" * 60)
+        print("SYSTEM HEALTH CHECK")
+        print("=" * 60)
+        print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print()
+        
+        # Check resources
+        cpu = self.check_cpu()
+        memory = self.check_memory()
+        disk = self.check_disk()
+        
+        print(f"CPU Usage: {cpu:.1f}%")
+        print(f"Memory Usage: {memory:.1f}%")
+        print(f"Disk Usage: {disk:.1f}%")
+        print()
+        
+        # Check services
+        services = [
+            "https://google.com",
+            "https://github.com"
+        ]
+        
+        print("Service Status:")
+        for service in services:
+            is_online, message = self.check_service(service)
+            status = "✓" if is_online else "✗"
+            print(f"  {status} {service}: {message}")
+        
+        print()
+        
+        # Show alerts
+        if self.alerts:
+            print("⚠️  ALERTS:")
+            for alert in self.alerts:
+                print(f"  - {alert}")
+        else:
+            print("✓ All systems operational")
+        
+        print("=" * 60)
+
+# Run health check
+monitor = SystemMonitor()
+monitor.run_health_check()
+```
+
+### Practice Exercises
+
+**Exercise 1: Network Monitor**
+```python
+# Create a script that:
+# - Checks multiple websites
+# - Measures response times
+# - Logs results to a file
+# - Sends alert if any site is down
+```
+
+**Exercise 2: System Resource Monitor**
+```python
+# Create a script that:
+# - Monitors CPU, memory, disk usage
+# - Logs data every minute
+# - Generates report after 1 hour
+# - Alerts if thresholds exceeded
+```
+
+**Exercise 3: Automated Backup**
+```python
+# Create a script that:
+# - Backs up specified directories
+# - Compresses backups
+# - Removes backups older than 7 days
+# - Logs backup operations
+```
+
+### SSH Connections with paramiko
+
+**Installing paramiko**:
+```bash
+pip install paramiko
+```
+
+**Basic SSH Connection**:
+
+```python
+import paramiko
+
+def ssh_connect(hostname, username, password, port=22):
+    """Connect to server via SSH"""
+    ssh = paramiko.SSHClient()
+    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    
+    try:
+        ssh.connect(hostname, port=port, username=username, password=password)
+        return ssh
+    except Exception as e:
+        print(f"SSH connection failed: {e}")
+        return None
+
+def execute_ssh_command(ssh, command):
+    """Execute command on remote server"""
+    stdin, stdout, stderr = ssh.exec_command(command)
+    return stdout.read().decode(), stderr.read().decode()
+
+# Usage
+ssh = ssh_connect("192.168.1.1", "admin", "password")
+if ssh:
+    output, error = execute_ssh_command(ssh, "uptime")
+    print(f"Uptime: {output}")
+    ssh.close()
+```
+
+**IT Example: Remote Server Management**:
+
+```python
+import paramiko
+from typing import List, Dict
+
+class RemoteServerManager:
+    """Manage remote servers via SSH"""
+    
+    def __init__(self, hostname, username, password):
+        self.hostname = hostname
+        self.username = username
+        self.password = password
+        self.ssh = None
+    
+    def connect(self):
+        """Establish SSH connection"""
+        self.ssh = paramiko.SSHClient()
+        self.ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        self.ssh.connect(self.hostname, username=self.username, password=self.password)
+    
+    def execute(self, command: str) -> Dict[str, str]:
+        """Execute command and return output"""
+        stdin, stdout, stderr = self.ssh.exec_command(command)
+        return {
+            "stdout": stdout.read().decode(),
+            "stderr": stderr.read().decode(),
+            "exit_status": stdout.channel.recv_exit_status()
+        }
+    
+    def get_system_info(self) -> Dict:
+        """Get system information"""
+        uptime = self.execute("uptime")
+        disk = self.execute("df -h")
+        memory = self.execute("free -h")
+        
+        return {
+            "uptime": uptime["stdout"],
+            "disk": disk["stdout"],
+            "memory": memory["stdout"]
+        }
+    
+    def close(self):
+        """Close SSH connection"""
+        if self.ssh:
+            self.ssh.close()
+
+# Usage
+manager = RemoteServerManager("192.168.1.1", "admin", "password")
+manager.connect()
+info = manager.get_system_info()
+print(info)
+manager.close()
+```
+
+### Network Device Automation with netmiko
+
+**Installing netmiko**:
+```bash
+pip install netmiko
+```
+
+**Basic Network Device Connection**:
+
+```python
+from netmiko import ConnectHandler
+
+# Cisco device
+device = {
+    'device_type': 'cisco_ios',
+    'host': '192.168.1.1',
+    'username': 'admin',
+    'password': 'password',
+}
+
+connection = ConnectHandler(**device)
+output = connection.send_command('show version')
+print(output)
+connection.disconnect()
+```
+
+**IT Example: Network Configuration**:
+
+```python
+from netmiko import ConnectHandler
+from typing import List
+
+class NetworkDeviceManager:
+    """Manage network devices"""
+    
+    def __init__(self, device_type, host, username, password):
+        self.device = {
+            'device_type': device_type,
+            'host': host,
+            'username': username,
+            'password': password,
+        }
+        self.connection = None
+    
+    def connect(self):
+        """Connect to device"""
+        self.connection = ConnectHandler(**self.device)
+    
+    def send_command(self, command: str) -> str:
+        """Send command to device"""
+        return self.connection.send_command(command)
+    
+    def send_config_set(self, commands: List[str]) -> str:
+        """Send configuration commands"""
+        return self.connection.send_config_set(commands)
+    
+    def backup_config(self) -> str:
+        """Backup device configuration"""
+        return self.send_command('show running-config')
+    
+    def disconnect(self):
+        """Disconnect from device"""
+        if self.connection:
+            self.connection.disconnect()
+
+# Usage
+manager = NetworkDeviceManager('cisco_ios', '192.168.1.1', 'admin', 'password')
+manager.connect()
+config = manager.backup_config()
+print(config)
+manager.disconnect()
+```
+
+### Email Automation with smtplib
+
+**Sending Emails**:
+
+```python
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from datetime import datetime
+
+def send_email(sender, recipient, subject, body, smtp_server, smtp_port, password):
+    """Send email via SMTP"""
+    msg = MIMEMultipart()
+    msg['From'] = sender
+    msg['To'] = recipient
+    msg['Subject'] = subject
+    msg.attach(MIMEText(body, 'plain'))
+    
+    try:
+        server = smtplib.SMTP(smtp_server, smtp_port)
+        server.starttls()
+        server.login(sender, password)
+        server.send_message(msg)
+        server.quit()
+        return True
+    except Exception as e:
+        print(f"Failed to send email: {e}")
+        return False
+
+# Usage
+send_email(
+    "alerts@example.com",
+    "admin@example.com",
+    "Server Alert",
+    "Server web-01 is down!",
+    "smtp.gmail.com",
+    587,
+    "your-password"
+)
+```
+
+**IT Example: Alert System**:
+
+```python
+import smtplib
+from email.mime.text import MIMEText
+from typing import List
+from datetime import datetime
+
+class AlertSystem:
+    """Send alerts via email"""
+    
+    def __init__(self, smtp_server, smtp_port, sender_email, password):
+        self.smtp_server = smtp_server
+        self.smtp_port = smtp_port
+        self.sender_email = sender_email
+        self.password = password
+    
+    def send_alert(self, recipient: str, subject: str, message: str):
+        """Send alert email"""
+        msg = MIMEText(message)
+        msg['From'] = self.sender_email
+        msg['To'] = recipient
+        msg['Subject'] = subject
+        
+        try:
+            server = smtplib.SMTP(self.smtp_server, self.smtp_port)
+            server.starttls()
+            server.login(self.sender_email, self.password)
+            server.send_message(msg)
+            server.quit()
+            return True
+        except Exception as e:
+            print(f"Alert failed: {e}")
+            return False
+    
+    def send_server_down_alert(self, recipient: str, server_name: str):
+        """Send server down alert"""
+        subject = f"ALERT: {server_name} is DOWN"
+        message = f"""
+Server Alert
+        
+Server: {server_name}
+Status: DOWN
+Time: {datetime.now()}
+        
+Please investigate immediately.
+        """
+        return self.send_alert(recipient, subject, message)
+
+# Usage
+alert = AlertSystem("smtp.gmail.com", 587, "alerts@example.com", "password")
+alert.send_server_down_alert("admin@example.com", "web-01")
+```
+
+### DNS Operations
+
+**Using socket for DNS Lookup**:
+
+```python
+import socket
+
+def resolve_hostname(hostname):
+    """Resolve hostname to IP address"""
+    try:
+        ip = socket.gethostbyname(hostname)
+        return ip
+    except socket.gaierror:
+        return None
+
+def reverse_lookup(ip):
+    """Reverse DNS lookup - IP to hostname"""
+    try:
+        hostname = socket.gethostbyaddr(ip)[0]
+        return hostname
+    except socket.herror:
+        return None
+
+# Usage
+ip = resolve_hostname("google.com")
+print(f"Google.com IP: {ip}")
+
+hostname = reverse_lookup("8.8.8.8")
+print(f"8.8.8.8 hostname: {hostname}")
+```
+
+**Using dnspython for Advanced DNS**:
+
+```python
+# Install: pip install dnspython
+import dns.resolver
+
+def get_mx_records(domain):
+    """Get MX (mail exchange) records"""
+    try:
+        mx_records = dns.resolver.resolve(domain, 'MX')
+        return [(record.preference, str(record.exchange)) for record in mx_records]
+    except Exception as e:
+        print(f"DNS query failed: {e}")
+        return []
+
+def get_all_records(domain):
+    """Get all DNS records for domain"""
+    records = {}
+    record_types = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME']
+    
+    for record_type in record_types:
+        try:
+            answers = dns.resolver.resolve(domain, record_type)
+            records[record_type] = [str(rdata) for rdata in answers]
+        except:
+            pass
+    
+    return records
+
+# Usage
+mx = get_mx_records("example.com")
+print(f"MX records: {mx}")
+
+all_records = get_all_records("example.com")
+print(f"All records: {all_records}")
+```
+
+### Task Scheduling and Cron Jobs
+
+**Using schedule Library**:
+
+```python
+# Install: pip install schedule
+import schedule
+import time
+
+def backup_database():
+    """Backup database"""
+    print(f"Backing up database at {time.strftime('%Y-%m-%d %H:%M:%S')}")
+
+def check_servers():
+    """Check server status"""
+    print(f"Checking servers at {time.strftime('%Y-%m-%d %H:%M:%S')}")
+
+# Schedule tasks
+schedule.every().day.at("02:00").do(backup_database)
+schedule.every(30).minutes.do(check_servers)
+
+# Run scheduler
+while True:
+    schedule.run_pending()
+    time.sleep(60)
+```
+
+**IT Example: Automated Task Scheduler**:
+
+```python
+import schedule
+import time
+from datetime import datetime
+
+class TaskScheduler:
+    """Schedule and run IT tasks"""
+    
+    def __init__(self):
+        self.tasks = []
+    
+    def add_daily_task(self, task_func, time_str, task_name):
+        """Add daily task"""
+        schedule.every().day.at(time_str).do(self._run_task, task_func, task_name)
+        self.tasks.append({"name": task_name, "schedule": f"Daily at {time_str}"})
+    
+    def add_interval_task(self, task_func, minutes, task_name):
+        """Add task that runs every N minutes"""
+        schedule.every(minutes).minutes.do(self._run_task, task_func, task_name)
+        self.tasks.append({"name": task_name, "schedule": f"Every {minutes} minutes"})
+    
+    def _run_task(self, task_func, task_name):
+        """Run task with logging"""
+        print(f"[{datetime.now()}] Running task: {task_name}")
+        try:
+            task_func()
+            print(f"[{datetime.now()}] Task completed: {task_name}")
+        except Exception as e:
+            print(f"[{datetime.now()}] Task failed: {task_name} - {e}")
+    
+    def list_tasks(self):
+        """List all scheduled tasks"""
+        print("Scheduled Tasks:")
+        for task in self.tasks:
+            print(f"  - {task['name']}: {task['schedule']}")
+    
+    def run(self):
+        """Run scheduler"""
+        print("Task scheduler started...")
+        self.list_tasks()
+        while True:
+            schedule.run_pending()
+            time.sleep(60)
+
+# Usage
+def backup():
+    print("Performing backup...")
+
+def monitor():
+    print("Monitoring servers...")
+
+scheduler = TaskScheduler()
+scheduler.add_daily_task(backup, "02:00", "Database Backup")
+scheduler.add_interval_task(monitor, 15, "Server Monitoring")
+# scheduler.run()  # Uncomment to start scheduler
+```
+
+### Section Summary
+
+- ✅ Socket programming for network communication
+- ✅ HTTP requests with requests library
+- ✅ SSH connections with paramiko
+- ✅ Network device automation with netmiko
+- ✅ Email automation with smtplib
+- ✅ DNS operations
+- ✅ System commands with subprocess
+- ✅ Process management with psutil
+- ✅ File system operations
+- ✅ Environment variables
+- ✅ Task scheduling and cron jobs
+- ✅ Complete automation examples
+
+**Key IT Applications**:
+- Network monitoring and scanning
+- System health monitoring
+- Service availability checks
+- Resource management
+- Automated maintenance tasks
+- Configuration management
+- Remote server management
+- Network device configuration
+- Alert systems
+
+**Next**: We'll learn how to work with APIs and web services!
+
+---
+
+<a name="section-16-apis"></a>
+## Section 16: Working with APIs and Web Services
+**Estimated Time: 2-3 hours**
+
+### Introduction to APIs
+
+**What is an API?**
+API stands for Application Programming Interface. Think of it as a menu in a restaurant - it shows you what dishes (data/services) are available and how to order them, but you don't need to know how the kitchen (server) prepares them.
+
+**Why APIs Matter in IT**:
+- **Integration**: Connect different systems and services
+- **Automation**: Automate tasks across multiple platforms
+- **Monitoring**: Check service health and status
+- **Data Collection**: Gather information from various sources
+- **Configuration**: Manage systems remotely
+
+**Types of APIs**:
+- **REST APIs**: Most common, uses HTTP methods
+- **GraphQL**: Flexible data querying
+- **SOAP**: Older, XML-based (less common now)
+
+### REST API Basics
+
+**HTTP Methods**:
+- **GET**: Retrieve data (read-only)
+- **POST**: Create new data
+- **PUT**: Update existing data (full update)
+- **PATCH**: Update existing data (partial update)
+- **DELETE**: Remove data
+
+**REST API Example**:
+
+```python
+import requests
+
+# GET request - retrieve data
+response = requests.get("https://api.github.com/users/octocat")
+user_data = response.json()
+print(f"User: {user_data['login']}")
+print(f"Followers: {user_data['followers']}")
+
+# POST request - create data
+new_data = {
+    "name": "New Server",
+    "status": "online",
+    "ip": "192.168.1.100"
+}
+response = requests.post("https://api.example.com/servers", json=new_data)
+print(f"Created server: {response.json()}")
+
+# PUT request - update data
+update_data = {"status": "offline"}
+response = requests.put("https://api.example.com/servers/1", json=update_data)
+
+# DELETE request - remove data
+response = requests.delete("https://api.example.com/servers/1")
+```
+
+### API Authentication
+
+**API Key Authentication**:
+
+```python
+import requests
+
+# API key in header
+api_key = "your-api-key-here"
+headers = {
+    "X-API-Key": api_key
+}
+
+response = requests.get(
+    "https://api.example.com/data",
+    headers=headers
+)
+```
+
+**Bearer Token Authentication**:
+
+```python
+import requests
+
+# Bearer token in Authorization header
+token = "your-bearer-token-here"
+headers = {
+    "Authorization": f"Bearer {token}"
+}
+
+response = requests.get(
+    "https://api.example.com/protected",
+    headers=headers
+)
+```
+
+**Basic Authentication**:
+
+```python
+import requests
+from requests.auth import HTTPBasicAuth
+
+# Basic auth (username and password)
+response = requests.get(
+    "https://api.example.com/data",
+    auth=HTTPBasicAuth("username", "password")
+)
+
+# Or simpler:
+response = requests.get(
+    "https://api.example.com/data",
+    auth=("username", "password")
+)
+```
+
+**IT Example: API Client Class**:
+
+```python
+import requests
+from typing import Optional, Dict, Any
+
+class APIClient:
+    """Generic API client for IT operations"""
+    
+    def __init__(self, base_url: str, api_key: Optional[str] = None):
+        self.base_url = base_url.rstrip('/')
+        self.api_key = api_key
+        self.session = requests.Session()
+        
+        if api_key:
+            self.session.headers.update({
+                "X-API-Key": api_key
+            })
+    
+    def get(self, endpoint: str, params: Optional[Dict] = None) -> Dict[Any, Any]:
+        """GET request"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = self.session.get(url, params=params)
+        response.raise_for_status()  # Raise exception for bad status codes
+        return response.json()
+    
+    def post(self, endpoint: str, data: Dict[Any, Any]) -> Dict[Any, Any]:
+        """POST request"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = self.session.post(url, json=data)
+        response.raise_for_status()
+        return response.json()
+    
+    def put(self, endpoint: str, data: Dict[Any, Any]) -> Dict[Any, Any]:
+        """PUT request"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = self.session.put(url, json=data)
+        response.raise_for_status()
+        return response.json()
+    
+    def delete(self, endpoint: str) -> bool:
+        """DELETE request"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = self.session.delete(url)
+        response.raise_for_status()
+        return response.status_code == 204
+
+# Usage
+client = APIClient("https://api.example.com", api_key="your-key")
+servers = client.get("/servers")
+new_server = client.post("/servers", {"name": "web-03", "ip": "192.168.1.3"})
+```
+
+### Handling API Responses
+
+**Response Status Codes**:
+
+```python
+import requests
+
+response = requests.get("https://api.example.com/data")
+
+# Check status code
+if response.status_code == 200:
+    print("Success!")
+elif response.status_code == 404:
+    print("Not found")
+elif response.status_code == 401:
+    print("Unauthorized")
+elif response.status_code == 500:
+    print("Server error")
+
+# Or use raise_for_status()
+try:
+    response.raise_for_status()  # Raises exception for 4xx/5xx
+    data = response.json()
+except requests.exceptions.HTTPError as e:
+    print(f"HTTP Error: {e}")
+```
+
+**Error Handling**:
+
+```python
+import requests
+from requests.exceptions import RequestException, Timeout, ConnectionError
+
+def safe_api_call(url, timeout=5):
+    """Make API call with proper error handling"""
+    try:
+        response = requests.get(url, timeout=timeout)
+        response.raise_for_status()
+        return response.json()
+    except Timeout:
+        print(f"Request to {url} timed out")
+        return None
+    except ConnectionError:
+        print(f"Could not connect to {url}")
+        return None
+    except requests.exceptions.HTTPError as e:
+        print(f"HTTP error: {e}")
+        return None
+    except RequestException as e:
+        print(f"Request failed: {e}")
+        return None
+
+# Use it
+data = safe_api_call("https://api.example.com/data")
+```
+
+### Pagination
+
+**Handling Paginated Responses**:
+
+```python
+import requests
+
+def get_all_pages(base_url, params=None):
+    """Get all pages from a paginated API"""
+    all_data = []
+    page = 1
+    
+    while True:
+        if params is None:
+            params = {}
+        params['page'] = page
+        
+        response = requests.get(base_url, params=params)
+        response.raise_for_status()
+        data = response.json()
+        
+        # Adjust based on API structure
+        items = data.get('results', data.get('data', []))
+        all_data.extend(items)
+        
+        # Check if there are more pages
+        if not data.get('has_next', False):
+            break
+        
+        page += 1
+    
+    return all_data
+
+# Get all servers from paginated API
+all_servers = get_all_pages("https://api.example.com/servers")
+print(f"Total servers: {len(all_servers)}")
+```
+
+### Rate Limiting
+
+**Handling Rate Limits**:
+
+```python
+import requests
+import time
+
+class RateLimitedClient:
+    """API client that respects rate limits"""
+    
+    def __init__(self, base_url, requests_per_second=10):
+        self.base_url = base_url
+        self.min_interval = 1.0 / requests_per_second
+        self.last_request_time = 0
+        self.session = requests.Session()
+    
+    def _wait_if_needed(self):
+        """Wait if needed to respect rate limit"""
+        current_time = time.time()
+        time_since_last = current_time - self.last_request_time
+        
+        if time_since_last < self.min_interval:
+            sleep_time = self.min_interval - time_since_last
+            time.sleep(sleep_time)
+        
+        self.last_request_time = time.time()
+    
+    def get(self, endpoint):
+        """GET request with rate limiting"""
+        self._wait_if_needed()
+        url = f"{self.base_url}/{endpoint}"
+        return self.session.get(url)
+
+# Use rate-limited client
+client = RateLimitedClient("https://api.example.com", requests_per_second=5)
+for i in range(10):
+    response = client.get(f"/data/{i}")
+    print(f"Request {i+1} completed")
+```
+
+### IT Example: Service Health Monitor
+
+```python
+import requests
+import time
+from datetime import datetime
+from typing import List, Dict
+
+class ServiceHealthMonitor:
+    """Monitor health of multiple services via API"""
+    
+    def __init__(self):
+        self.services = []
+        self.results = []
+    
+    def add_service(self, name: str, health_endpoint: str, api_key: str = None):
+        """Add a service to monitor"""
+        self.services.append({
+            "name": name,
+            "endpoint": health_endpoint,
+            "api_key": api_key
+        })
+    
+    def check_service(self, service: Dict) -> Dict:
+        """Check a single service"""
+        headers = {}
+        if service.get("api_key"):
+            headers["X-API-Key"] = service["api_key"]
+        
+        try:
+            start_time = time.time()
+            response = requests.get(
+                service["endpoint"],
+                headers=headers,
+                timeout=5
+            )
+            response_time = time.time() - start_time
+            
+            return {
+                "name": service["name"],
+                "status": "healthy" if response.status_code == 200 else "unhealthy",
+                "status_code": response.status_code,
+                "response_time": response_time,
+                "timestamp": datetime.now().isoformat()
+            }
+        except Exception as e:
+            return {
+                "name": service["name"],
+                "status": "down",
+                "error": str(e),
+                "timestamp": datetime.now().isoformat()
+            }
+    
+    def check_all(self):
+        """Check all services"""
+        print("Checking service health...")
+        print("=" * 60)
+        
+        for service in self.services:
+            result = self.check_service(service)
+            self.results.append(result)
+            
+            status_icon = "✓" if result["status"] == "healthy" else "✗"
+            print(f"{status_icon} {result['name']}: {result['status']}")
+            if "response_time" in result:
+                print(f"   Response time: {result['response_time']:.3f}s")
+        
+        print("=" * 60)
+        return self.results
+
+# Usage
+monitor = ServiceHealthMonitor()
+monitor.add_service("API Service", "https://api.example.com/health")
+monitor.add_service("Database", "https://db.example.com/health", api_key="key123")
+monitor.check_all()
+```
+
+### Practice Exercises
+
+**Exercise 1: API Client**
+```python
+# Create an API client that:
+# - Handles authentication
+# - Implements retry logic
+# - Logs all requests
+# - Handles errors gracefully
+```
+
+**Exercise 2: Service Monitor**
+```python
+# Create a service monitor that:
+# - Checks multiple services
+# - Stores results in a file
+# - Sends alerts for failures
+# - Generates reports
+```
+
+**Exercise 3: Data Collector**
+```python
+# Create a script that:
+# - Fetches data from an API
+# - Handles pagination
+# - Saves data to JSON file
+# - Respects rate limits
+```
+
+### Webhooks
+
+**What are Webhooks?**
+Webhooks are HTTP callbacks - a way for an application to provide real-time information to another application. Think of it like a doorbell: when something happens, it "rings" your application.
+
+**Receiving Webhooks with Flask**:
+
+```python
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/webhook', methods=['POST'])
+def webhook_handler():
+    """Handle incoming webhook"""
+    data = request.json
+    
+    # Process webhook data
+    event_type = data.get('event')
+    payload = data.get('data')
+    
+    if event_type == 'server.down':
+        print(f"Alert: Server {payload['server']} is down!")
+        # Send notification, log event, etc.
+    
+    return jsonify({"status": "received"}), 200
+
+if __name__ == '__main__':
+    app.run(port=5000)
+```
+
+**IT Example: Webhook Receiver**:
+
+```python
+from flask import Flask, request, jsonify
+import logging
+
+app = Flask(__name__)
+logging.basicConfig(level=logging.INFO)
+
+class WebhookHandler:
+    """Handle various webhook events"""
+    
+    def __init__(self):
+        self.events = []
+    
+    def handle_server_event(self, event_data):
+        """Handle server-related events"""
+        server_name = event_data.get('server')
+        status = event_data.get('status')
+        logging.info(f"Server {server_name} status: {status}")
+        self.events.append(event_data)
+    
+    def handle_alert_event(self, event_data):
+        """Handle alert events"""
+        alert_level = event_data.get('level')
+        message = event_data.get('message')
+        logging.warning(f"Alert [{alert_level}]: {message}")
+        self.events.append(event_data)
+
+handler = WebhookHandler()
+
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    """Receive and process webhooks"""
+    data = request.json
+    event_type = data.get('type')
+    
+    if event_type == 'server':
+        handler.handle_server_event(data)
+    elif event_type == 'alert':
+        handler.handle_alert_event(data)
+    
+    return jsonify({"status": "ok"}), 200
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+```
+
+### Web Scraping with BeautifulSoup
+
+**Installing BeautifulSoup**:
+```bash
+pip install beautifulsoup4 requests
+```
+
+**Basic Web Scraping**:
+
+```python
+from bs4 import BeautifulSoup
+import requests
+
+def scrape_website(url):
+    """Scrape content from website"""
+    response = requests.get(url)
+    soup = BeautifulSoup(response.content, 'html.parser')
+    
+    # Find all links
+    links = soup.find_all('a')
+    for link in links:
+        print(link.get('href'))
+    
+    # Find specific elements
+    titles = soup.find_all('h1')
+    for title in titles:
+        print(title.text)
+
+# Usage
+scrape_website("https://example.com")
+```
+
+**IT Example: Scraping Server Status Page**:
+
+```python
+from bs4 import BeautifulSoup
+import requests
+from typing import List, Dict
+
+class StatusPageScraper:
+    """Scrape server status from status page"""
+    
+    def __init__(self, status_url):
+        self.status_url = status_url
+    
+    def get_server_status(self) -> List[Dict]:
+        """Get server status from status page"""
+        response = requests.get(self.status_url)
+        soup = BeautifulSoup(response.content, 'html.parser')
+        
+        servers = []
+        # Find server status elements (adjust selectors based on actual page)
+        status_items = soup.find_all('div', class_='server-status')
+        
+        for item in status_items:
+            name = item.find('span', class_='server-name').text
+            status = item.find('span', class_='status').text
+            servers.append({"name": name, "status": status})
+        
+        return servers
+
+# Usage
+scraper = StatusPageScraper("https://status.example.com")
+servers = scraper.get_server_status()
+for server in servers:
+    print(f"{server['name']}: {server['status']}")
+```
+
+### Working with XML
+
+**Parsing XML**:
+
+```python
+import xml.etree.ElementTree as ET
+
+# Parse XML from string
+xml_string = """
+<servers>
+    <server name="web-01" status="online">
+        <ip>192.168.1.1</ip>
+        <port>80</port>
+    </server>
+    <server name="db-01" status="offline">
+        <ip>192.168.1.10</ip>
+        <port>3306</port>
+    </server>
+</servers>
+"""
+
+root = ET.fromstring(xml_string)
+
+# Access elements
+for server in root.findall('server'):
+    name = server.get('name')
+    status = server.get('status')
+    ip = server.find('ip').text
+    port = server.find('port').text
+    print(f"{name}: {status} - {ip}:{port}")
+```
+
+**Creating XML**:
+
+```python
+import xml.etree.ElementTree as ET
+
+def create_server_xml(servers):
+    """Create XML from server data"""
+    root = ET.Element("servers")
+    
+    for server in servers:
+        server_elem = ET.SubElement(root, "server")
+        server_elem.set("name", server["name"])
+        server_elem.set("status", server["status"])
+        
+        ip_elem = ET.SubElement(server_elem, "ip")
+        ip_elem.text = server["ip"]
+        
+        port_elem = ET.SubElement(server_elem, "port")
+        port_elem.text = str(server["port"])
+    
+    return ET.tostring(root, encoding='unicode')
+
+# Usage
+servers = [
+    {"name": "web-01", "status": "online", "ip": "192.168.1.1", "port": 80},
+    {"name": "db-01", "status": "offline", "ip": "192.168.1.10", "port": 3306}
+]
+
+xml_output = create_server_xml(servers)
+print(xml_output)
+```
+
+### Building REST APIs with Flask
+
+**Basic Flask REST API**:
+
+```python
+from flask import Flask, jsonify, request
+from datetime import datetime
+
+app = Flask(__name__)
+
+# In-memory storage (use database in production)
+servers = {}
+
+@app.route('/api/servers', methods=['GET'])
+def get_servers():
+    """Get all servers"""
+    return jsonify(list(servers.values()))
+
+@app.route('/api/servers', methods=['POST'])
+def create_server():
+    """Create a new server"""
+    data = request.json
+    
+    server = {
+        "name": data["name"],
+        "ip": data["ip"],
+        "port": data.get("port", 80),
+        "status": "offline",
+        "created_at": datetime.now().isoformat()
+    }
+    
+    servers[data["name"]] = server
+    return jsonify(server), 201
+
+@app.route('/api/servers/<name>', methods=['GET'])
+def get_server(name):
+    """Get specific server"""
+    if name not in servers:
+        return jsonify({"error": "Server not found"}), 404
+    return jsonify(servers[name])
+
+@app.route('/api/servers/<name>', methods=['PUT'])
+def update_server(name):
+    """Update server"""
+    if name not in servers:
+        return jsonify({"error": "Server not found"}), 404
+    
+    data = request.json
+    servers[name].update(data)
+    servers[name]["updated_at"] = datetime.now().isoformat()
+    
+    return jsonify(servers[name])
+
+@app.route('/api/servers/<name>', methods=['DELETE'])
+def delete_server(name):
+    """Delete server"""
+    if name not in servers:
+        return jsonify({"error": "Server not found"}), 404
+    
+    del servers[name]
+    return jsonify({"message": "Server deleted"}), 204
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
+```
+
+### OpenAPI/Swagger Documentation
+
+**Adding Swagger to Flask**:
+
+```python
+# Install: pip install flask-swagger-ui
+
+from flask import Flask
+from flask_swagger_ui import get_swaggerui_blueprint
+
+app = Flask(__name__)
+
+# Swagger configuration
+SWAGGER_URL = '/api/docs'
+API_URL = '/static/swagger.json'
+
+swaggerui_blueprint = get_swaggerui_blueprint(
+    SWAGGER_URL,
+    API_URL,
+    config={'app_name': "Server Management API"}
+)
+
+app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
+
+# Your API routes here...
+
+if __name__ == '__main__':
+    app.run(debug=True)
+```
+
+### Section Summary
+
+- ✅ REST API concepts and HTTP methods
+- ✅ API authentication (keys, tokens, basic auth)
+- ✅ Handling API responses and errors
+- ✅ Pagination handling
+- ✅ Rate limiting
+- ✅ Webhooks for real-time notifications
+- ✅ Web scraping with BeautifulSoup
+- ✅ Working with XML
+- ✅ Building REST APIs with Flask
+- ✅ OpenAPI/Swagger documentation
+- ✅ Complete API client examples
+
+**Key IT Applications**:
+- Service health monitoring
+- Configuration management via APIs
+- Data collection and integration
+- Automated system management
+- Cloud service integration
+- Real-time event handling
+- Web data extraction
+- API development
+
+**Next**: We'll learn database operations with Python!
+
+---
+
+<a name="section-17-databases"></a>
+## Section 17: Database Operations with Python
+**Estimated Time: 2-3 hours**
+
+> **💾 Related Reading**: For database concepts and SQL basics, see the [Databases: SQL vs NoSQL](Databases:-SQL-vs-NoSQL,-indexing,-normalization,-transactions.) guide.
+
+### Introduction to Databases in Python
+
+Databases are essential in IT for storing and managing data. Python makes working with databases easy with various libraries and tools.
+
+**Why Databases Matter in IT**:
+- **Data Storage**: Store configuration, logs, user data
+- **Monitoring**: Track system metrics and events
+- **Reporting**: Generate reports from stored data
+- **Automation**: Store automation state and results
+
+**Types of Databases**:
+- **SQLite**: File-based, perfect for small applications
+- **MySQL/MariaDB**: Popular open-source database
+- **PostgreSQL**: Advanced open-source database
+- **NoSQL**: MongoDB, Redis (for specific use cases)
+
+### SQLite: Simple File-Based Database
+
+**SQLite** is perfect for learning and small applications. It stores everything in a single file - no server needed!
+
+**Basic SQLite Operations**:
+
+```python
+import sqlite3
+
+# Connect to database (creates if doesn't exist)
+conn = sqlite3.connect("servers.db")
+cursor = conn.cursor()
+
+# Create table
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS servers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        ip TEXT NOT NULL,
+        port INTEGER,
+        status TEXT
+    )
+""")
+
+# Insert data
+cursor.execute("""
+    INSERT INTO servers (name, ip, port, status)
+    VALUES (?, ?, ?, ?)
+""", ("web-01", "192.168.1.1", 80, "online"))
+
+# Commit changes
+conn.commit()
+
+# Query data
+cursor.execute("SELECT * FROM servers")
+rows = cursor.fetchall()
+for row in rows:
+    print(row)
+
+# Close connection
+conn.close()
+```
+
+**IT Example: Server Inventory Database**:
+
+```python
+import sqlite3
+from datetime import datetime
+
+class ServerDatabase:
+    """Database manager for server inventory"""
+    
+    def __init__(self, db_file="servers.db"):
+        self.db_file = db_file
+        self.init_database()
+    
+    def init_database(self):
+        """Initialize database with tables"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS servers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT UNIQUE NOT NULL,
+                ip TEXT NOT NULL,
+                port INTEGER,
+                status TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        
+        conn.commit()
+        conn.close()
+    
+    def add_server(self, name, ip, port=80, status="offline"):
+        """Add a new server"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        try:
+            cursor.execute("""
+                INSERT INTO servers (name, ip, port, status)
+                VALUES (?, ?, ?, ?)
+            """, (name, ip, port, status))
+            conn.commit()
+            return True
+        except sqlite3.IntegrityError:
+            return False  # Server name already exists
+        finally:
+            conn.close()
+    
+    def get_all_servers(self):
+        """Get all servers"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT * FROM servers")
+        rows = cursor.fetchall()
+        
+        conn.close()
+        return rows
+    
+    def update_server_status(self, name, status):
+        """Update server status"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cursor.execute("""
+            UPDATE servers 
+            SET status = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE name = ?
+        """, (status, name))
+        
+        conn.commit()
+        conn.close()
+    
+    def get_online_servers(self):
+        """Get all online servers"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cursor.execute("SELECT * FROM servers WHERE status = 'online'")
+        rows = cursor.fetchall()
+        
+        conn.close()
+        return rows
+
+# Usage
+db = ServerDatabase()
+db.add_server("web-01", "192.168.1.1", 80, "online")
+db.add_server("db-01", "192.168.1.10", 3306, "online")
+
+servers = db.get_all_servers()
+print("All servers:")
+for server in servers:
+    print(f"  {server[1]} ({server[2]}:{server[3]}) - {server[4]}")
+```
+
+### MySQL/MariaDB Operations
+
+**Installing MySQL Connector**:
+```bash
+pip install mysql-connector-python
+# or
+pip install pymysql
+```
+
+**Basic MySQL Operations**:
+
+```python
+import mysql.connector
+from mysql.connector import Error
+
+def connect_to_mysql(host, database, user, password):
+    """Connect to MySQL database"""
+    try:
+        connection = mysql.connector.connect(
+            host=host,
+            database=database,
+            user=user,
+            password=password
+        )
+        return connection
+    except Error as e:
+        print(f"Error connecting to MySQL: {e}")
+        return None
+
+def execute_query(connection, query, params=None):
+    """Execute a query"""
+    cursor = connection.cursor()
+    try:
+        if params:
+            cursor.execute(query, params)
+        else:
+            cursor.execute(query)
+        
+        # For SELECT queries
+        if query.strip().upper().startswith('SELECT'):
+            return cursor.fetchall()
+        else:
+            connection.commit()
+            return cursor.rowcount
+    except Error as e:
+        print(f"Error executing query: {e}")
+        return None
+    finally:
+        cursor.close()
+
+# Usage
+conn = connect_to_mysql("localhost", "it_db", "admin", "password")
+if conn:
+    # Insert data
+    execute_query(conn, """
+        INSERT INTO servers (name, ip, port)
+        VALUES (%s, %s, %s)
+    """, ("web-01", "192.168.1.1", 80))
+    
+    # Query data
+    results = execute_query(conn, "SELECT * FROM servers")
+    for row in results:
+        print(row)
+    
+    conn.close()
+```
+
+### PostgreSQL Operations
+
+**Installing PostgreSQL Connector**:
+```bash
+pip install psycopg2-binary
+```
+
+**Basic PostgreSQL Operations**:
+
+```python
+import psycopg2
+from psycopg2 import sql
+
+def connect_to_postgres(host, database, user, password, port=5432):
+    """Connect to PostgreSQL database"""
+    try:
+        connection = psycopg2.connect(
+            host=host,
+            database=database,
+            user=user,
+            password=password,
+            port=port
+        )
+        return connection
+    except psycopg2.Error as e:
+        print(f"Error connecting to PostgreSQL: {e}")
+        return None
+
+# Usage similar to MySQL
+conn = connect_to_postgres("localhost", "it_db", "admin", "password")
+if conn:
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM servers")
+    rows = cursor.fetchall()
+    conn.close()
+```
+
+### Database Best Practices
+
+**Using Context Managers**:
+
+```python
+import sqlite3
+from contextlib import contextmanager
+
+@contextmanager
+def get_db_connection(db_file):
+    """Context manager for database connections"""
+    conn = sqlite3.connect(db_file)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+# Use it
+with get_db_connection("servers.db") as conn:
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM servers")
+    rows = cursor.fetchall()
+# Connection automatically closed
+```
+
+**Prepared Statements (Prevent SQL Injection)**:
+
+```python
+import sqlite3
+
+# ❌ BAD - Vulnerable to SQL injection
+name = "web-01'; DROP TABLE servers; --"
+cursor.execute(f"SELECT * FROM servers WHERE name = '{name}'")
+
+# ✅ GOOD - Safe with parameters
+name = "web-01'; DROP TABLE servers; --"
+cursor.execute("SELECT * FROM servers WHERE name = ?", (name,))
+# The malicious code is treated as data, not SQL
+```
+
+**Connection Pooling** (for production):
+
+```python
+from mysql.connector import pooling
+
+# Create connection pool
+config = {
+    'user': 'admin',
+    'password': 'password',
+    'host': 'localhost',
+    'database': 'it_db',
+    'pool_name': 'mypool',
+    'pool_size': 5
+}
+
+pool = pooling.MySQLConnectionPool(**config)
+
+# Get connection from pool
+conn = pool.get_connection()
+cursor = conn.cursor()
+cursor.execute("SELECT * FROM servers")
+conn.close()  # Returns connection to pool
+```
+
+### Practice Exercises
+
+**Exercise 1: Log Database**
+```python
+# Create a database to store log entries:
+# - Timestamp
+# - Log level (INFO, WARNING, ERROR)
+# - Message
+# - Source (server name)
+# - Add functions to query by level, date range, source
+```
+
+**Exercise 2: Monitoring Database**
+```python
+# Create a database to store monitoring data:
+# - Server metrics (CPU, memory, disk)
+# - Timestamps
+# - Add functions to:
+#   - Store metrics
+#   - Query average metrics
+#   - Find peak usage times
+```
+
+**Exercise 3: Configuration Database**
+```python
+# Create a database for server configurations:
+# - Server settings
+# - Version history
+# - Add functions to:
+#   - Store configurations
+#   - Retrieve latest config
+#   - Compare configurations
+```
+
+### ORM Basics with SQLAlchemy
+
+**Installing SQLAlchemy**:
+```bash
+pip install sqlalchemy
+```
+
+**Basic SQLAlchemy Setup**:
+
+```python
+from sqlalchemy import create_engine, Column, Integer, String
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+Base = declarative_base()
+
+class Server(Base):
+    __tablename__ = 'servers'
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(50), unique=True, nullable=False)
+    ip = Column(String(15), nullable=False)
+    port = Column(Integer, default=80)
+    status = Column(String(20), default='offline')
+
+# Create engine
+engine = create_engine('sqlite:///servers.db')
+Base.metadata.create_all(engine)
+
+# Create session
+Session = sessionmaker(bind=engine)
+session = Session()
+
+# Create server
+new_server = Server(name="web-01", ip="192.168.1.1", port=80, status="online")
+session.add(new_server)
+session.commit()
+
+# Query servers
+servers = session.query(Server).all()
+for server in servers:
+    print(f"{server.name}: {server.ip}:{server.port}")
+
+session.close()
+```
+
+**IT Example: Server Management with ORM**:
+
+```python
+from sqlalchemy import create_engine, Column, Integer, String, DateTime
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from datetime import datetime
+
+Base = declarative_base()
+
+class Server(Base):
+    __tablename__ = 'servers'
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(50), unique=True, nullable=False)
+    ip = Column(String(15), nullable=False)
+    port = Column(Integer, default=80)
+    status = Column(String(20), default='offline')
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, onupdate=datetime.now)
+
+class ServerManager:
+    """Manage servers using ORM"""
+    
+    def __init__(self, database_url='sqlite:///servers.db'):
+        self.engine = create_engine(database_url)
+        Base.metadata.create_all(self.engine)
+        Session = sessionmaker(bind=self.engine)
+        self.session = Session()
+    
+    def add_server(self, name, ip, port=80):
+        """Add a new server"""
+        server = Server(name=name, ip=ip, port=port)
+        self.session.add(server)
+        self.session.commit()
+        return server
+    
+    def get_server(self, name):
+        """Get server by name"""
+        return self.session.query(Server).filter_by(name=name).first()
+    
+    def update_status(self, name, status):
+        """Update server status"""
+        server = self.get_server(name)
+        if server:
+            server.status = status
+            server.updated_at = datetime.now()
+            self.session.commit()
+            return True
+        return False
+    
+    def get_online_servers(self):
+        """Get all online servers"""
+        return self.session.query(Server).filter_by(status='online').all()
+    
+    def close(self):
+        """Close session"""
+        self.session.close()
+
+# Usage
+manager = ServerManager()
+manager.add_server("web-01", "192.168.1.1", 80)
+manager.update_status("web-01", "online")
+online_servers = manager.get_online_servers()
+manager.close()
+```
+
+### NoSQL Databases
+
+**MongoDB with pymongo**:
+
+```python
+# Install: pip install pymongo
+
+from pymongo import MongoClient
+from datetime import datetime
+
+# Connect to MongoDB
+client = MongoClient('mongodb://localhost:27017/')
+db = client['it_database']
+servers_collection = db['servers']
+
+# Insert document
+server = {
+    "name": "web-01",
+    "ip": "192.168.1.1",
+    "port": 80,
+    "status": "online",
+    "created_at": datetime.now()
+}
+servers_collection.insert_one(server)
+
+# Query documents
+online_servers = servers_collection.find({"status": "online"})
+for server in online_servers:
+    print(f"{server['name']}: {server['ip']}")
+
+# Update document
+servers_collection.update_one(
+    {"name": "web-01"},
+    {"$set": {"status": "offline"}}
+)
+```
+
+**Redis for Caching**:
+
+```python
+# Install: pip install redis
+
+import redis
+import json
+
+# Connect to Redis
+r = redis.Redis(host='localhost', port=6379, db=0)
+
+# Store server status
+server_status = {
+    "name": "web-01",
+    "status": "online",
+    "cpu": 45.5,
+    "memory": 62.3
+}
+r.set("server:web-01", json.dumps(server_status), ex=3600)  # Expire in 1 hour
+
+# Retrieve server status
+cached = r.get("server:web-01")
+if cached:
+    status = json.loads(cached)
+    print(f"{status['name']}: {status['status']}")
+
+# Cache with expiration
+r.setex("server:web-02", 300, json.dumps({"status": "online"}))  # 5 minutes
+```
+
+**IT Example: Caching System**:
+
+```python
+import redis
+import json
+import time
+
+class CacheManager:
+    """Manage caching with Redis"""
+    
+    def __init__(self, host='localhost', port=6379):
+        self.redis = redis.Redis(host=host, port=port, db=0)
+    
+    def cache_server_status(self, server_name, status, ttl=300):
+        """Cache server status"""
+        key = f"server:{server_name}"
+        self.redis.setex(key, ttl, json.dumps(status))
+    
+    def get_cached_status(self, server_name):
+        """Get cached server status"""
+        key = f"server:{server_name}"
+        cached = self.redis.get(key)
+        if cached:
+            return json.loads(cached)
+        return None
+    
+    def invalidate_cache(self, server_name):
+        """Remove from cache"""
+        key = f"server:{server_name}"
+        self.redis.delete(key)
+
+# Usage
+cache = CacheManager()
+cache.cache_server_status("web-01", {"status": "online", "cpu": 45}, ttl=600)
+status = cache.get_cached_status("web-01")
+print(status)
+```
+
+### Database Migrations
+
+**Using Alembic (SQLAlchemy migrations)**:
+
+```python
+# Install: pip install alembic
+
+# Initialize Alembic
+# alembic init alembic
+
+# Create migration
+# alembic revision --autogenerate -m "Add servers table"
+
+# Apply migrations
+# alembic upgrade head
+
+# Rollback
+# alembic downgrade -1
+```
+
+**IT Example: Migration Script**:
+
+```python
+from sqlalchemy import create_engine, text
+
+def run_migration(connection_string, migration_sql):
+    """Run database migration"""
+    engine = create_engine(connection_string)
+    
+    with engine.connect() as conn:
+        # Run migration SQL
+        conn.execute(text(migration_sql))
+        conn.commit()
+        print("Migration completed successfully")
+
+# Example migration
+migration_sql = """
+ALTER TABLE servers ADD COLUMN last_checked TIMESTAMP;
+CREATE INDEX idx_status ON servers(status);
+"""
+
+# run_migration('sqlite:///servers.db', migration_sql)
+```
+
+### Query Optimization
+
+**Using Indexes**:
+
+```python
+from sqlalchemy import Index
+
+# Create index for faster queries
+Index('idx_server_status', Server.status)
+Index('idx_server_ip', Server.ip)
+
+# Query with index
+online_servers = session.query(Server).filter(Server.status == 'online').all()
+```
+
+**Connection Pooling (Detailed)**:
+
+```python
+from sqlalchemy import create_engine, pool
+
+# Configure connection pool
+engine = create_engine(
+    'mysql://user:password@localhost/db',
+    pool_size=10,  # Number of connections to maintain
+    max_overflow=20,  # Maximum overflow connections
+    pool_pre_ping=True,  # Verify connections before using
+    pool_recycle=3600  # Recycle connections after 1 hour
+)
+```
+
+### Section Summary
+
+- ✅ SQLite for simple databases
+- ✅ MySQL/MariaDB operations
+- ✅ PostgreSQL operations
+- ✅ ORM basics with SQLAlchemy
+- ✅ NoSQL databases (MongoDB, Redis)
+- ✅ Database connection pooling
+- ✅ Database migrations
+- ✅ Query optimization
+- ✅ Database best practices
+- ✅ Connection management
+- ✅ SQL injection prevention
+
+**Key IT Applications**:
+- Server inventory management
+- Log storage and analysis
+- Monitoring data storage
+- Configuration management
+- Audit trails
+
+**Next**: We'll learn security and best practices!
+
+---
+
+<a name="section-18-security"></a>
+## Section 18: Security and Best Practices
+**Estimated Time: 2-3 hours**
+
+### Introduction to Security in Python
+
+Security is critical in IT. A single vulnerability can compromise entire systems. This section teaches you how to write secure Python code and protect your applications.
+
+**Why Security Matters**:
+- **Data Protection**: Protect sensitive information
+- **System Integrity**: Prevent unauthorized access
+- **Compliance**: Meet security regulations
+- **Trust**: Build reliable, secure systems
+
+### Input Validation and Sanitization
+
+**Why Validate Input?**
+Never trust user input! Always validate and sanitize data from external sources.
+
+```python
+import re
+
+def validate_ip_address(ip_string):
+    """Validate IP address format"""
+    pattern = r'^(\d{1,3}\.){3}\d{1,3}$'
+    if not re.match(pattern, ip_string):
+        return False
+    
+    # Check each octet is 0-255
+    parts = ip_string.split('.')
+    for part in parts:
+        num = int(part)
+        if not 0 <= num <= 255:
+            return False
+    
+    return True
+
+def validate_port(port_string):
+    """Validate port number"""
+    try:
+        port = int(port_string)
+        return 1 <= port <= 65535
+    except ValueError:
+        return False
+
+# Use validation
+user_input = input("Enter IP address: ")
+if validate_ip_address(user_input):
+    print(f"Valid IP: {user_input}")
+else:
+    print("Invalid IP address!")
+```
+
+**Sanitizing Input**:
+
+```python
+import html
+
+def sanitize_html(user_input):
+    """Escape HTML to prevent XSS"""
+    return html.escape(user_input)
+
+# User input that could be malicious
+user_input = "<script>alert('XSS')</script>"
+safe_input = sanitize_html(user_input)
+print(safe_input)  # &lt;script&gt;alert('XSS')&lt;/script&gt;
+```
+
+### Password Security
+
+**Hashing Passwords**:
+
+```python
+import hashlib
+import secrets
+
+def hash_password(password, salt=None):
+    """Hash a password with salt"""
+    if salt is None:
+        salt = secrets.token_hex(16)  # Generate random salt
+    
+    # Combine password and salt
+    combined = password + salt
+    
+    # Hash using SHA-256
+    hash_obj = hashlib.sha256(combined.encode())
+    password_hash = hash_obj.hexdigest()
+    
+    return password_hash, salt
+
+def verify_password(password, password_hash, salt):
+    """Verify a password against stored hash"""
+    computed_hash, _ = hash_password(password, salt)
+    return computed_hash == password_hash
+
+# Store password
+password = "my_secret_password"
+stored_hash, stored_salt = hash_password(password)
+print(f"Hash: {stored_hash}")
+print(f"Salt: {stored_salt}")
+
+# Verify password
+is_valid = verify_password("my_secret_password", stored_hash, stored_salt)
+print(f"Password valid: {is_valid}")
+```
+
+**Using bcrypt (Better Option)**:
+
+```python
+# Install: pip install bcrypt
+import bcrypt
+
+def hash_password_bcrypt(password):
+    """Hash password using bcrypt"""
+    # Generate salt and hash
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(password.encode('utf-8'), salt)
+    return hashed.decode('utf-8')
+
+def verify_password_bcrypt(password, hashed):
+    """Verify password using bcrypt"""
+    return bcrypt.checkpw(
+        password.encode('utf-8'),
+        hashed.encode('utf-8')
+    )
+
+# Usage
+password = "my_secret_password"
+hashed = hash_password_bcrypt(password)
+print(f"Hashed: {hashed}")
+
+is_valid = verify_password_bcrypt("my_secret_password", hashed)
+print(f"Valid: {is_valid}")
+```
+
+### SQL Injection Prevention
+
+**Always Use Parameterized Queries**:
+
+```python
+import sqlite3
+
+# ❌ BAD - Vulnerable to SQL injection
+def bad_query(user_input):
+    conn = sqlite3.connect("db.db")
+    cursor = conn.cursor()
+    # DANGEROUS!
+    cursor.execute(f"SELECT * FROM users WHERE name = '{user_input}'")
+    return cursor.fetchall()
+
+# ✅ GOOD - Safe with parameters
+def safe_query(user_input):
+    conn = sqlite3.connect("db.db")
+    cursor = conn.cursor()
+    # Safe - user_input is treated as data
+    cursor.execute("SELECT * FROM users WHERE name = ?", (user_input,))
+    return cursor.fetchall()
+
+# Even if user_input contains: "admin'; DROP TABLE users; --"
+# The safe version treats it as data, not SQL
+```
+
+### Secure File Operations
+
+**Safe File Path Handling**:
+
+```python
+import os
+from pathlib import Path
+
+def safe_file_read(filename, base_directory="/safe/path"):
+    """Safely read a file, preventing directory traversal"""
+    # Resolve to absolute path
+    file_path = Path(base_directory) / filename
+    resolved = file_path.resolve()
+    
+    # Ensure it's still within base directory
+    base_path = Path(base_directory).resolve()
+    
+    try:
+        resolved.relative_to(base_path)
+    except ValueError:
+        raise ValueError("Invalid file path - directory traversal detected")
+    
+    # Now safe to read
+    with open(resolved, 'r') as f:
+        return f.read()
+
+# Prevents attacks like: "../../../etc/passwd"
+```
+
+### Environment Variables for Secrets
+
+**Never Hardcode Secrets**:
+
+```python
+import os
+
+# ❌ BAD - Secrets in code
+DATABASE_PASSWORD = "my_secret_password_123"
+API_KEY = "sk-1234567890"
+
+# ✅ GOOD - Secrets from environment
+DATABASE_PASSWORD = os.getenv("DB_PASSWORD")
+API_KEY = os.getenv("API_KEY")
+
+if not DATABASE_PASSWORD:
+    raise ValueError("DB_PASSWORD environment variable not set")
+```
+
+**Using .env Files** (with python-dotenv):
+
+```python
+# Install: pip install python-dotenv
+
+from dotenv import load_dotenv
+import os
+
+# Load variables from .env file
+load_dotenv()
+
+# Now access securely
+db_password = os.getenv("DB_PASSWORD")
+api_key = os.getenv("API_KEY")
+```
+
+### Secure API Communication
+
+**Using HTTPS**:
+
+```python
+import requests
+
+# Always use HTTPS for sensitive data
+response = requests.get("https://api.example.com/data", verify=True)
+
+# For self-signed certificates (development only!)
+# response = requests.get("https://api.example.com/data", verify=False)
+# ⚠️ WARNING: Only use verify=False in development!
+```
+
+**Secure Headers**:
+
+```python
+import requests
+
+# Include security headers
+headers = {
+    "Authorization": "Bearer your-token",
+    "Content-Type": "application/json",
+    "User-Agent": "MyApp/1.0"
+}
+
+response = requests.get(
+    "https://api.example.com/data",
+    headers=headers,
+    timeout=10  # Prevent hanging requests
+)
+```
+
+### Logging Security Events
+
+```python
+import logging
+from datetime import datetime
+
+# Setup security logging
+security_logger = logging.getLogger('security')
+security_logger.setLevel(logging.WARNING)
+
+handler = logging.FileHandler('security.log')
+formatter = logging.Formatter(
+    '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+handler.setFormatter(formatter)
+security_logger.addHandler(handler)
+
+def log_security_event(event_type, details):
+    """Log security-related events"""
+    security_logger.warning(
+        f"{event_type}: {details} at {datetime.now().isoformat()}"
+    )
+
+# Log failed login attempts
+log_security_event("FAILED_LOGIN", "User: admin, IP: 192.168.1.100")
+log_security_event("UNAUTHORIZED_ACCESS", "Endpoint: /admin/config")
+```
+
+### Security Best Practices Checklist
+
+**Code Security**:
+- ✅ Validate all input
+- ✅ Use parameterized queries
+- ✅ Hash passwords properly
+- ✅ Store secrets in environment variables
+- ✅ Use HTTPS for network communication
+- ✅ Keep dependencies updated
+- ✅ Handle errors without exposing details
+- ✅ Log security events
+- ✅ Use least privilege principle
+- ✅ Regular security audits
+
+**IT Example: Secure Configuration Manager**:
+
+```python
+import os
+import hashlib
+import secrets
+from pathlib import Path
+
+class SecureConfig:
+    """Secure configuration manager"""
+    
+    def __init__(self, config_file=".env"):
+        self.config_file = Path(config_file)
+        self.load_config()
+    
+    def load_config(self):
+        """Load configuration from environment"""
+        if not self.config_file.exists():
+            raise FileNotFoundError("Configuration file not found")
+        
+        # Load from .env file
+        from dotenv import load_dotenv
+        load_dotenv(self.config_file)
+    
+    def get_secret(self, key, required=True):
+        """Get secret from environment"""
+        value = os.getenv(key)
+        if required and not value:
+            raise ValueError(f"Required secret {key} not found")
+        return value
+    
+    def validate_config(self):
+        """Validate all required configuration"""
+        required_keys = ["DB_PASSWORD", "API_KEY", "SECRET_KEY"]
+        for key in required_keys:
+            if not os.getenv(key):
+                raise ValueError(f"Missing required configuration: {key}")
+        return True
+
+# Usage
+try:
+    config = SecureConfig()
+    config.validate_config()
+    
+    db_password = config.get_secret("DB_PASSWORD")
+    api_key = config.get_secret("API_KEY")
+    
+    print("Configuration loaded securely")
+except Exception as e:
+    print(f"Configuration error: {e}")
+```
+
+### Practice Exercises
+
+**Exercise 1: Input Validator**
+```python
+# Create a comprehensive input validator that:
+# - Validates IP addresses
+# - Validates email addresses
+# - Validates URLs
+# - Sanitizes HTML
+# - Prevents SQL injection patterns
+```
+
+**Exercise 2: Secure Password Manager**
+```python
+# Create a password manager that:
+# - Hashes passwords with salt
+# - Stores passwords securely
+# - Verifies passwords
+# - Implements password strength requirements
+```
+
+**Exercise 3: Security Logger**
+```python
+# Create a security logging system that:
+# - Logs failed login attempts
+# - Logs unauthorized access
+# - Logs configuration changes
+# - Alerts on suspicious activity
+```
+
+### XSS Prevention (Cross-Site Scripting)
+
+**What is XSS?**
+XSS attacks inject malicious scripts into web pages. Always sanitize user input!
+
+**Preventing XSS**:
+
+```python
+import html
+from markupsafe import Markup
+
+def sanitize_user_input(user_input):
+    """Sanitize user input to prevent XSS"""
+    # Escape HTML characters
+    safe_input = html.escape(user_input)
+    return safe_input
+
+# User input that could be malicious
+user_input = "<script>alert('XSS')</script>"
+safe_input = sanitize_user_input(user_input)
+print(safe_input)  # &lt;script&gt;alert('XSS')&lt;/script&gt;
+
+# Using markupsafe
+from markupsafe import escape
+safe = escape(user_input)
+```
+
+**IT Example: Safe HTML Rendering**:
+
+```python
+import html
+from flask import Flask, render_template_string
+
+app = Flask(__name__)
+
+@app.route('/user/<username>')
+def show_user(username):
+    """Safely display username"""
+    # Escape to prevent XSS
+    safe_username = html.escape(username)
+    template = f"<h1>User: {safe_username}</h1>"
+    return render_template_string(template)
+```
+
+### Encryption with cryptography Library
+
+**Installing cryptography**:
+```bash
+pip install cryptography
+```
+
+**Symmetric Encryption**:
+
+```python
+from cryptography.fernet import Fernet
+
+# Generate key
+key = Fernet.generate_key()
+cipher = Fernet(key)
+
+# Encrypt data
+message = b"Sensitive server configuration"
+encrypted = cipher.encrypt(message)
+print(f"Encrypted: {encrypted}")
+
+# Decrypt data
+decrypted = cipher.decrypt(encrypted)
+print(f"Decrypted: {decrypted.decode()}")
+```
+
+**IT Example: Encrypted Configuration Storage**:
+
+```python
+from cryptography.fernet import Fernet
+import json
+import os
+
+class EncryptedConfig:
+    """Store configuration encrypted"""
+    
+    def __init__(self, key_file=".key"):
+        if os.path.exists(key_file):
+            with open(key_file, 'rb') as f:
+                self.key = f.read()
+        else:
+            self.key = Fernet.generate_key()
+            with open(key_file, 'wb') as f:
+                f.write(self.key)
+        
+        self.cipher = Fernet(self.key)
+    
+    def save_config(self, config_file, data):
+        """Save encrypted configuration"""
+        json_data = json.dumps(data).encode()
+        encrypted = self.cipher.encrypt(json_data)
+        
+        with open(config_file, 'wb') as f:
+            f.write(encrypted)
+    
+    def load_config(self, config_file):
+        """Load and decrypt configuration"""
+        with open(config_file, 'rb') as f:
+            encrypted = f.read()
+        
+        decrypted = self.cipher.decrypt(encrypted)
+        return json.loads(decrypted.decode())
+
+# Usage
+config = EncryptedConfig()
+config.save_config("config.enc", {"db_password": "secret123", "api_key": "key456"})
+loaded = config.load_config("config.enc")
+print(loaded)
+```
+
+### SSL/TLS Certificates
+
+**Verifying SSL Certificates**:
+
+```python
+import ssl
+import socket
+from datetime import datetime
+
+def check_ssl_certificate(hostname, port=443):
+    """Check SSL certificate validity"""
+    context = ssl.create_default_context()
+    
+    try:
+        with socket.create_connection((hostname, port), timeout=5) as sock:
+            with context.wrap_socket(sock, server_hostname=hostname) as ssock:
+                cert = ssock.getpeercert()
+                
+                # Check expiration
+                not_after = datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y %Z')
+                days_until_expiry = (not_after - datetime.now()).days
+                
+                return {
+                    "valid": True,
+                    "subject": cert['subject'],
+                    "issuer": cert['issuer'],
+                    "expires": cert['notAfter'],
+                    "days_until_expiry": days_until_expiry
+                }
+    except Exception as e:
+        return {"valid": False, "error": str(e)}
+
+# Usage
+cert_info = check_ssl_certificate("google.com")
+print(f"Certificate expires in {cert_info['days_until_expiry']} days")
+```
+
+**IT Example: Certificate Monitor**:
+
+```python
+import ssl
+import socket
+from datetime import datetime
+from typing import List, Dict
+
+class CertificateMonitor:
+    """Monitor SSL certificate expiration"""
+    
+    def __init__(self):
+        self.servers = []
+    
+    def add_server(self, hostname, port=443):
+        """Add server to monitor"""
+        self.servers.append({"hostname": hostname, "port": port})
+    
+    def check_certificate(self, hostname, port=443) -> Dict:
+        """Check certificate for a server"""
+        context = ssl.create_default_context()
+        
+        try:
+            with socket.create_connection((hostname, port), timeout=5) as sock:
+                with context.wrap_socket(sock, server_hostname=hostname) as ssock:
+                    cert = ssock.getpeercert()
+                    not_after = datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y %Z')
+                    days_left = (not_after - datetime.now()).days
+                    
+                    return {
+                        "hostname": hostname,
+                        "valid": True,
+                        "expires": cert['notAfter'],
+                        "days_until_expiry": days_left,
+                        "warning": days_left < 30
+                    }
+        except Exception as e:
+            return {"hostname": hostname, "valid": False, "error": str(e)}
+    
+    def check_all(self) -> List[Dict]:
+        """Check all servers"""
+        results = []
+        for server in self.servers:
+            result = self.check_certificate(server["hostname"], server["port"])
+            results.append(result)
+            
+            if result.get("warning"):
+                print(f"⚠️  WARNING: {result['hostname']} certificate expires in {result['days_until_expiry']} days!")
+        
+        return results
+
+# Usage
+monitor = CertificateMonitor()
+monitor.add_server("google.com")
+monitor.add_server("github.com")
+results = monitor.check_all()
+```
+
+### Vulnerability Scanning
+
+**Using safety for Dependency Scanning**:
+
+```python
+# Install: pip install safety
+
+# Run from command line:
+# safety check
+
+# Or programmatically:
+import subprocess
+
+def check_dependencies():
+    """Check dependencies for vulnerabilities"""
+    result = subprocess.run(
+        ["safety", "check", "--json"],
+        capture_output=True,
+        text=True
+    )
+    
+    if result.returncode == 0:
+        print("No vulnerabilities found")
+        return True
+    else:
+        print("Vulnerabilities found:")
+        print(result.stdout)
+        return False
+
+# check_dependencies()
+```
+
+**IT Example: Security Scanner**:
+
+```python
+import subprocess
+import json
+from typing import List, Dict
+
+class SecurityScanner:
+    """Scan for security vulnerabilities"""
+    
+    def scan_dependencies(self) -> List[Dict]:
+        """Scan Python dependencies"""
+        try:
+            result = subprocess.run(
+                ["safety", "check", "--json"],
+                capture_output=True,
+                text=True
+            )
+            
+            if result.returncode == 0:
+                return []
+            
+            vulnerabilities = json.loads(result.stdout)
+            return vulnerabilities
+        except Exception as e:
+            print(f"Scan failed: {e}")
+            return []
+    
+    def generate_report(self):
+        """Generate security report"""
+        vulns = self.scan_dependencies()
+        
+        if not vulns:
+            print("✅ No vulnerabilities found")
+            return
+        
+        print("⚠️  VULNERABILITIES FOUND:")
+        for vuln in vulns:
+            print(f"  Package: {vuln.get('package')}")
+            print(f"  Vulnerability: {vuln.get('vulnerability')}")
+            print(f"  Installed: {vuln.get('installed_version')}")
+            print(f"  Fixed in: {vuln.get('fixed_versions')}")
+            print()
+
+# Usage
+scanner = SecurityScanner()
+scanner.generate_report()
+```
+
+### Code Review Checklist
+
+**Security Code Review Checklist**:
+
+```python
+"""
+Security Code Review Checklist
+===============================
+
+1. Input Validation
+   □ All user input is validated
+   □ Input length limits enforced
+   □ Type checking performed
+   □ Special characters sanitized
+
+2. Authentication & Authorization
+   □ Passwords are hashed (not plaintext)
+   □ Session management is secure
+   □ Access control is implemented
+   □ Privilege escalation prevented
+
+3. SQL Injection Prevention
+   □ Parameterized queries used
+   □ No string concatenation in SQL
+   □ ORM used where possible
+   □ Input sanitized before queries
+
+4. XSS Prevention
+   □ User input is escaped
+   □ HTML sanitization performed
+   □ Content Security Policy set
+   □ No inline scripts with user data
+
+5. Secrets Management
+   □ No hardcoded passwords
+   □ Secrets in environment variables
+   □ .env files in .gitignore
+   □ Secrets encrypted at rest
+
+6. Error Handling
+   □ No sensitive data in error messages
+   □ Errors logged securely
+   □ Generic error messages to users
+   □ Stack traces not exposed
+
+7. Dependencies
+   □ Dependencies are up to date
+   □ Known vulnerabilities checked
+   □ Only trusted packages used
+   □ Requirements.txt pinned
+
+8. File Operations
+   □ Path traversal prevented
+   □ File permissions checked
+   □ Uploads validated
+   □ File types restricted
+
+9. Network Security
+   □ HTTPS used for sensitive data
+   □ SSL certificates validated
+   □ Timeouts set on connections
+   □ Rate limiting implemented
+
+10. Logging
+    □ No sensitive data in logs
+    □ Logs are secured
+    □ Log rotation configured
+    □ Security events logged
+"""
+```
+
+### Dependency Security Management
+
+**Checking for Vulnerabilities**:
+
+```python
+import subprocess
+import json
+
+def check_package_security(package_name):
+    """Check if package has known vulnerabilities"""
+    try:
+        result = subprocess.run(
+            ["safety", "check", "--json"],
+            capture_output=True,
+            text=True
+        )
+        
+        if result.returncode == 0:
+            return {"secure": True, "vulnerabilities": []}
+        
+        vulnerabilities = json.loads(result.stdout)
+        package_vulns = [v for v in vulnerabilities if v.get('package') == package_name]
+        
+        return {
+            "secure": len(package_vulns) == 0,
+            "vulnerabilities": package_vulns
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+# Usage
+result = check_package_security("requests")
+if not result.get("secure"):
+    print("⚠️  Vulnerabilities found!")
+    for vuln in result["vulnerabilities"]:
+        print(f"  {vuln['vulnerability']}")
+```
+
+**IT Example: Dependency Security Manager**:
+
+```python
+import subprocess
+import json
+from typing import List, Dict
+
+class DependencySecurityManager:
+    """Manage dependency security"""
+    
+    def __init__(self, requirements_file="requirements.txt"):
+        self.requirements_file = requirements_file
+    
+    def scan_all(self) -> Dict:
+        """Scan all dependencies"""
+        try:
+            result = subprocess.run(
+                ["safety", "check", "--file", self.requirements_file, "--json"],
+                capture_output=True,
+                text=True
+            )
+            
+            if result.returncode == 0:
+                return {"secure": True, "vulnerabilities": []}
+            
+            return {
+                "secure": False,
+                "vulnerabilities": json.loads(result.stdout)
+            }
+        except Exception as e:
+            return {"error": str(e)}
+    
+    def update_vulnerable_packages(self):
+        """Suggest updates for vulnerable packages"""
+        scan_result = self.scan_all()
+        
+        if scan_result.get("secure"):
+            print("✅ All packages are secure")
+            return
+        
+        print("⚠️  Vulnerable packages found:")
+        for vuln in scan_result["vulnerabilities"]:
+            package = vuln.get("package")
+            fixed_versions = vuln.get("fixed_versions", [])
+            print(f"  {package}: Update to {fixed_versions}")
+
+# Usage
+manager = DependencySecurityManager()
+manager.update_vulnerable_packages()
+```
+
+### Section Summary
+
+- ✅ Input validation and sanitization
+- ✅ Password hashing and security
+- ✅ SQL injection prevention
+- ✅ XSS prevention
+- ✅ Encryption with cryptography library
+- ✅ SSL/TLS certificate management
+- ✅ Vulnerability scanning
+- ✅ Code review checklist
+- ✅ Dependency security management
+- ✅ Secure file operations
+- ✅ Environment variables for secrets
+- ✅ Secure API communication
+- ✅ Security logging
+- ✅ Security best practices
+
+**Key IT Applications**:
+- Secure configuration management
+- Authentication systems
+- Access control
+- Security monitoring
+- Vulnerability prevention
+
+**Next**: Complete function reference!
+
+---
+
 <a name="section-21-it-specific-python-projects"></a>
 ## Section 21: IT-Specific Python Projects
 **Estimated Time: 2-3 hours**
@@ -5242,6 +9657,2414 @@ print(f"Server: {server_name}")
 - ✅ Complete working examples
 
 **Next Steps**: Build your own projects using these as templates!
+
+**Next**: We'll learn asynchronous programming!
+
+---
+
+<a name="section-22-async"></a>
+## Section 22: Asynchronous Programming
+**Estimated Time: 2-3 hours**
+
+### Introduction to Asynchronous Programming
+
+**What is Asynchronous Programming?**
+Asynchronous programming allows your code to do multiple things at the same time without waiting for each one to finish. Think of it like a restaurant server who can take multiple orders while food is cooking, instead of waiting for one order to be completely done before taking the next.
+
+**Why Async Matters in IT**:
+- **Network Operations**: Check multiple servers simultaneously
+- **API Calls**: Make multiple API requests at once
+- **File Operations**: Process multiple files concurrently
+- **Database Queries**: Execute multiple queries in parallel
+- **Performance**: Much faster than doing things one at a time
+
+### Async/Await Basics
+
+**Basic Async Function**:
+
+```python
+import asyncio
+
+async def check_server(server_name):
+    """Async function to check a server"""
+    print(f"Checking {server_name}...")
+    await asyncio.sleep(1)  # Simulate network delay
+    print(f"{server_name} is online")
+    return f"{server_name}: online"
+
+# Run async function
+async def main():
+    result = await check_server("web-01")
+    print(result)
+
+# Execute
+asyncio.run(main())
+```
+
+**Running Multiple Tasks Concurrently**:
+
+```python
+import asyncio
+import aiohttp
+import time
+
+async def check_server_async(session, server):
+    """Check a single server asynchronously"""
+    try:
+        start = time.time()
+        async with session.get(f"http://{server}", timeout=2) as response:
+            duration = time.time() - start
+            return {"server": server, "status": "online", "time": duration}
+    except:
+        duration = time.time() - start
+        return {"server": server, "status": "offline", "time": duration}
+
+async def check_servers_async(servers):
+    """Check multiple servers concurrently"""
+    async with aiohttp.ClientSession() as session:
+        tasks = [check_server_async(session, server) for server in servers]
+        results = await asyncio.gather(*tasks)
+    return results
+
+# This takes: ~2 seconds total (all servers checked at once!)
+# Much faster than synchronous version
+```
+
+**IT Example: Concurrent Server Monitoring**:
+
+```python
+import asyncio
+import aiohttp
+from datetime import datetime
+
+class AsyncServerMonitor:
+    """Monitor multiple servers concurrently"""
+    
+    def __init__(self):
+        self.servers = []
+    
+    def add_server(self, name, url):
+        self.servers.append({"name": name, "url": url})
+    
+    async def check_server(self, session, server):
+        """Check a single server"""
+        try:
+            start = datetime.now()
+            async with session.get(server["url"], timeout=5) as response:
+                duration = (datetime.now() - start).total_seconds()
+                return {
+                    "name": server["name"],
+                    "status": "online" if response.status == 200 else "error",
+                    "response_time": duration,
+                    "status_code": response.status
+                }
+        except asyncio.TimeoutError:
+            return {
+                "name": server["name"],
+                "status": "timeout",
+                "response_time": None
+            }
+        except Exception as e:
+            return {
+                "name": server["name"],
+                "status": "error",
+                "error": str(e)
+            }
+    
+    async def monitor_all(self):
+        """Monitor all servers concurrently"""
+        print("Starting concurrent server monitoring...")
+        start_time = datetime.now()
+        
+        async with aiohttp.ClientSession() as session:
+            tasks = [self.check_server(session, server) for server in self.servers]
+            results = await asyncio.gather(*tasks)
+        
+        duration = (datetime.now() - start_time).total_seconds()
+        
+        print(f"\nMonitoring completed in {duration:.2f} seconds")
+        print("=" * 60)
+        for result in results:
+            status_icon = "✓" if result["status"] == "online" else "✗"
+            print(f"{status_icon} {result['name']}: {result['status']}")
+            if "response_time" in result and result["response_time"]:
+                print(f"   Response time: {result['response_time']:.3f}s")
+        
+        return results
+
+# Usage
+async def main():
+    monitor = AsyncServerMonitor()
+    monitor.add_server("Google", "https://google.com")
+    monitor.add_server("GitHub", "https://github.com")
+    monitor.add_server("Example", "https://example.com")
+    
+    results = await monitor.monitor_all()
+
+# Run it
+# asyncio.run(main())
+```
+
+### Section Summary
+
+- ✅ Async/await syntax
+- ✅ Concurrent task execution
+- ✅ Async context managers
+- ✅ Performance benefits
+
+**Key IT Applications**:
+- Concurrent server monitoring
+- Parallel API calls
+- Concurrent file processing
+- Network operations
+- Database query optimization
+
+**Next**: We'll learn testing and quality assurance!
+
+---
+
+<a name="section-23-testing"></a>
+## Section 23: Testing and Quality Assurance
+**Estimated Time: 2-3 hours**
+
+### Introduction to Testing
+
+**Why Test Your Code?**
+Testing ensures your code works correctly and doesn't break when you make changes. In IT, bugs can cause system outages, data loss, or security breaches. Testing prevents these problems.
+
+**Types of Testing**:
+- **Unit Tests**: Test individual functions
+- **Integration Tests**: Test how components work together
+- **Functional Tests**: Test complete features
+- **Performance Tests**: Test speed and efficiency
+
+### Unit Testing with unittest
+
+**Basic Unit Test**:
+
+```python
+import unittest
+
+def add_numbers(a, b):
+    """Add two numbers"""
+    return a + b
+
+class TestMathFunctions(unittest.TestCase):
+    """Test cases for math functions"""
+    
+    def test_add_positive_numbers(self):
+        """Test adding positive numbers"""
+        result = add_numbers(2, 3)
+        self.assertEqual(result, 5)
+    
+    def test_add_negative_numbers(self):
+        """Test adding negative numbers"""
+        result = add_numbers(-2, -3)
+        self.assertEqual(result, -5)
+
+# Run tests
+if __name__ == '__main__':
+    unittest.main()
+```
+
+**IT Example: Testing Server Functions**:
+
+```python
+import unittest
+
+class ServerManager:
+    """Server management class"""
+    
+    def __init__(self):
+        self.servers = {}
+    
+    def add_server(self, name, ip, port=80):
+        """Add a server"""
+        if name in self.servers:
+            raise ValueError(f"Server {name} already exists")
+        self.servers[name] = {"ip": ip, "port": port, "status": "offline"}
+        return True
+    
+    def get_server(self, name):
+        """Get server information"""
+        if name not in self.servers:
+            raise KeyError(f"Server {name} not found")
+        return self.servers[name]
+
+class TestServerManager(unittest.TestCase):
+    """Test cases for ServerManager"""
+    
+    def setUp(self):
+        """Set up test fixtures"""
+        self.manager = ServerManager()
+        self.manager.add_server("web-01", "192.168.1.1", 80)
+    
+    def test_add_server(self):
+        """Test adding a server"""
+        result = self.manager.add_server("web-02", "192.168.1.2")
+        self.assertTrue(result)
+        self.assertIn("web-02", self.manager.servers)
+    
+    def test_get_server(self):
+        """Test getting server information"""
+        server = self.manager.get_server("web-01")
+        self.assertEqual(server["ip"], "192.168.1.1")
+
+if __name__ == '__main__':
+    unittest.main()
+```
+
+### Testing with pytest
+
+**Installing pytest**:
+```bash
+pip install pytest
+```
+
+**pytest Basics**:
+
+```python
+# test_server.py
+def test_add_server():
+    """Test adding a server"""
+    manager = ServerManager()
+    result = manager.add_server("web-01", "192.168.1.1")
+    assert result == True
+    assert "web-01" in manager.servers
+
+# Run with: pytest test_server.py
+```
+
+### Section Summary
+
+- ✅ Unit testing with unittest
+- ✅ Testing with pytest
+- ✅ Test fixtures
+- ✅ Mocking and patching
+- ✅ Test coverage
+
+**Key IT Applications**:
+- Testing automation scripts
+- Validating configuration management
+- Testing API integrations
+- Ensuring code reliability
+- Preventing production bugs
+
+**Next**: We'll learn performance optimization!
+
+---
+
+<a name="section-24-performance"></a>
+## Section 24: Performance Optimization
+**Estimated Time: 2-3 hours**
+
+### Introduction to Performance
+
+**Why Performance Matters in IT**:
+- **User Experience**: Faster responses = better experience
+- **Resource Usage**: Efficient code uses less CPU/memory
+- **Scalability**: Optimized code handles more load
+- **Cost**: Better performance = lower infrastructure costs
+
+### Profiling Code
+
+**Using cProfile**:
+
+```python
+import cProfile
+import pstats
+
+def slow_function():
+    """Function that does some work"""
+    total = 0
+    for i in range(1000000):
+        total += i * 2
+    return total
+
+# Profile the function
+profiler = cProfile.Profile()
+profiler.enable()
+result = slow_function()
+profiler.disable()
+
+# Print statistics
+stats = pstats.Stats(profiler)
+stats.sort_stats('cumulative')
+stats.print_stats(10)  # Top 10 functions
+```
+
+### Optimization Techniques
+
+**1. Use List Comprehensions**:
+
+```python
+# Slow
+result = []
+for i in range(1000):
+    result.append(i * 2)
+
+# Fast
+result = [i * 2 for i in range(1000)]
+```
+
+**2. Use Generators for Large Data**:
+
+```python
+# Slow - loads everything into memory
+def process_files_slow(files):
+    data = []
+    for file in files:
+        with open(file) as f:
+            data.append(f.read())
+    return data
+
+# Fast - processes one at a time
+def process_files_fast(files):
+    for file in files:
+        with open(file) as f:
+            yield f.read()
+```
+
+**3. Cache Results**:
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=128)
+def expensive_calculation(n):
+    """Expensive calculation that we want to cache"""
+    total = 0
+    for i in range(n):
+        total += i ** 2
+    return total
+
+# First call - computes
+result1 = expensive_calculation(1000)
+
+# Second call - uses cache (much faster!)
+result2 = expensive_calculation(1000)
+```
+
+### Section Summary
+
+- ✅ Code profiling
+- ✅ Optimization techniques
+- ✅ Memory optimization
+- ✅ Performance best practices
+- ✅ Measuring improvements
+
+**Key IT Applications**:
+- Optimizing monitoring scripts
+- Improving data processing
+- Reducing resource usage
+- Scaling applications
+- Cost optimization
+
+**Next**: We'll learn advanced data structures!
+
+---
+
+<a name="section-25-data-structures"></a>
+## Section 25: Advanced Data Structures and Algorithms
+**Estimated Time: 2-3 hours**
+
+### Collections Module
+
+**deque (Double-Ended Queue)**:
+
+```python
+from collections import deque
+
+# Create deque
+queue = deque(["server1", "server2", "server3"])
+
+# Add to left (beginning)
+queue.appendleft("server0")
+
+# Add to right (end)
+queue.append("server4")
+
+# Remove from left
+first = queue.popleft()
+
+# Remove from right
+last = queue.pop()
+
+# IT Example: Task queue
+task_queue = deque()
+task_queue.append("backup_db")
+task_queue.append("check_servers")
+
+# Process tasks
+while task_queue:
+    task = task_queue.popleft()
+    print(f"Processing: {task}")
+```
+
+**Counter**:
+
+```python
+from collections import Counter
+
+# Count occurrences
+log_entries = ["ERROR", "INFO", "ERROR", "WARNING", "ERROR", "INFO"]
+counts = Counter(log_entries)
+print(counts)
+# Counter({'ERROR': 3, 'INFO': 2, 'WARNING': 1})
+
+# Most common
+print(counts.most_common(2))
+# [('ERROR', 3), ('INFO', 2)]
+
+# IT Example: Count server statuses
+server_statuses = ["online", "offline", "online", "online", "offline"]
+status_counts = Counter(server_statuses)
+print(f"Online: {status_counts['online']}")
+print(f"Offline: {status_counts['offline']}")
+```
+
+**defaultdict**:
+
+```python
+from collections import defaultdict
+
+# Regular dict - need to check if key exists
+servers_by_type = {}
+if "web" not in servers_by_type:
+    servers_by_type["web"] = []
+servers_by_type["web"].append("web-01")
+
+# defaultdict - automatically creates list
+servers_by_type = defaultdict(list)
+servers_by_type["web"].append("web-01")  # No check needed!
+servers_by_type["db"].append("db-01")
+
+print(dict(servers_by_type))
+# {'web': ['web-01'], 'db': ['db-01']}
+```
+
+### Algorithm Complexity (Big O)
+
+**Understanding Big O**:
+
+```python
+# O(1) - Constant time
+def get_first_item(items):
+    return items[0]  # Always takes same time
+
+# O(n) - Linear time
+def find_item(items, target):
+    for item in items:  # May need to check all items
+        if item == target:
+            return item
+    return None
+
+# O(n²) - Quadratic time
+def find_duplicates(items):
+    duplicates = []
+    for i in range(len(items)):  # Nested loops!
+        for j in range(i+1, len(items)):
+            if items[i] == items[j]:
+                duplicates.append(items[i])
+    return duplicates
+```
+
+### Section Summary
+
+- ✅ Collections module (deque, Counter, defaultdict, OrderedDict)
+- ✅ Algorithm complexity (Big O)
+- ✅ Efficient data structures
+- ✅ Performance considerations
+
+**Key IT Applications**:
+- Efficient data processing
+- Fast lookups
+- Task queues
+- Data aggregation
+- Performance optimization
+
+**Next**: We'll learn regular expressions!
+
+---
+
+<a name="section-26-regex"></a>
+## Section 26: Regular Expressions
+**Estimated Time: 2-3 hours**
+
+### Introduction to Regular Expressions
+
+**What are Regular Expressions?**
+Regular expressions (regex) are patterns used to match and manipulate text. Think of them as a super-powered search tool that can find complex patterns in text.
+
+**Why Regex Matters in IT**:
+- **Log Parsing**: Extract information from log files
+- **Data Validation**: Validate IP addresses, emails, etc.
+- **Text Processing**: Find and replace patterns
+- **Configuration Parsing**: Extract settings from config files
+
+### Basic Regex Patterns
+
+**Simple Patterns**:
+
+```python
+import re
+
+# Find pattern in text
+text = "Server web-01 is online"
+match = re.search(r"web-\d+", text)
+if match:
+    print(f"Found: {match.group()}")  # "web-01"
+
+# Common patterns
+pattern = r"\d+"  # One or more digits
+pattern = r"[a-z]+"  # One or more lowercase letters
+pattern = r"\w+"  # Word characters (letters, digits, underscore)
+pattern = r"\s+"  # Whitespace
+pattern = r"."  # Any character (except newline)
+```
+
+**IT Example: Extract IP Addresses**:
+
+```python
+import re
+
+log_text = """
+Server 192.168.1.1 responded in 50ms
+Connection to 10.0.0.5 failed
+Ping 172.16.0.1 successful
+"""
+
+# Find all IP addresses
+ip_pattern = r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"
+ips = re.findall(ip_pattern, log_text)
+print(f"Found IPs: {ips}")
+# ['192.168.1.1', '10.0.0.5', '172.16.0.1']
+```
+
+**IT Example: Parse Log Entries**:
+
+```python
+import re
+from datetime import datetime
+
+log_line = "2024-01-15 10:30:45 ERROR Database connection failed"
+
+# Extract components
+pattern = r"(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) (\w+) (.+)"
+match = re.match(pattern, log_line)
+
+if match:
+    date = match.group(1)
+    time = match.group(2)
+    level = match.group(3)
+    message = match.group(4)
+    
+    print(f"Date: {date}")
+    print(f"Time: {time}")
+    print(f"Level: {level}")
+    print(f"Message: {message}")
+```
+
+### Advanced Regex Patterns
+
+**Groups and Captures**:
+
+```python
+import re
+
+# Named groups
+pattern = r"(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})"
+text = "2024-01-15"
+match = re.match(pattern, text)
+
+if match:
+    print(f"Year: {match.group('year')}")
+    print(f"Month: {match.group('month')}")
+    print(f"Day: {match.group('day')}")
+```
+
+**Search and Replace**:
+
+```python
+import re
+
+# Simple replace
+text = "Server web-01 is online"
+new_text = re.sub(r"web-\d+", "web-02", text)
+print(new_text)  # "Server web-02 is online"
+
+# Replace with function
+def replace_server(match):
+    server_num = int(match.group(1))
+    return f"server-{server_num + 1}"
+
+text = "web-01, web-02, web-03"
+new_text = re.sub(r"web-(\d+)", replace_server, text)
+print(new_text)  # "server-2, server-3, server-4"
+```
+
+**IT Example: Validate Configuration**:
+
+```python
+import re
+
+def validate_ip(ip_string):
+    """Validate IP address with regex"""
+    pattern = r"^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+    return bool(re.match(pattern, ip_string))
+
+def validate_email(email):
+    """Validate email address"""
+    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    return bool(re.match(pattern, email))
+
+def validate_port(port_string):
+    """Validate port number"""
+    pattern = r"^(?:[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$"
+    return bool(re.match(pattern, port_string))
+
+# Test validations
+print(validate_ip("192.168.1.1"))  # True
+print(validate_ip("999.999.999.999"))  # False
+print(validate_email("admin@example.com"))  # True
+print(validate_port("8080"))  # True
+print(validate_port("70000"))  # False
+```
+
+### Section Summary
+
+- ✅ Basic regex patterns
+- ✅ Advanced patterns (groups, lookahead, lookbehind)
+- ✅ Search and replace
+- ✅ Text validation
+- ✅ Log parsing
+
+**Key IT Applications**:
+- Log file parsing
+- Data validation
+- Text processing
+- Configuration parsing
+- Security sanitization
+
+**Next**: We'll learn working with dates and times!
+
+---
+
+<a name="section-27-datetime"></a>
+## Section 27: Working with Dates and Times
+**Estimated Time: 2-3 hours**
+
+### Introduction to Date/Time in Python
+
+**Why Dates and Times Matter in IT**:
+- **Logging**: Timestamp all events
+- **Scheduling**: Schedule tasks and backups
+- **Monitoring**: Track metrics over time
+- **Reporting**: Generate time-based reports
+- **Auditing**: Track when changes occurred
+
+### datetime Module
+
+**Basic Date/Time Operations**:
+
+```python
+from datetime import datetime, date, time, timedelta
+
+# Current date and time
+now = datetime.now()
+print(f"Now: {now}")
+
+# Specific date/time
+dt = datetime(2024, 1, 15, 10, 30, 45)
+print(f"Specific: {dt}")
+
+# Date only
+today = date.today()
+print(f"Today: {today}")
+
+# Time only
+current_time = datetime.now().time()
+print(f"Time: {current_time}")
+```
+
+**Formatting Dates**:
+
+```python
+from datetime import datetime
+
+now = datetime.now()
+
+# Format as string
+formatted = now.strftime("%Y-%m-%d %H:%M:%S")
+print(formatted)  # "2024-01-15 10:30:45"
+
+# Common formats
+print(now.strftime("%Y-%m-%d"))  # "2024-01-15"
+print(now.strftime("%H:%M:%S"))  # "10:30:45"
+print(now.strftime("%A, %B %d, %Y"))  # "Monday, January 15, 2024"
+
+# Parse string to datetime
+date_string = "2024-01-15 10:30:45"
+parsed = datetime.strptime(date_string, "%Y-%m-%d %H:%M:%S")
+print(parsed)
+```
+
+**Time Calculations**:
+
+```python
+from datetime import datetime, timedelta
+
+now = datetime.now()
+
+# Add time
+future = now + timedelta(days=7)
+print(f"In 7 days: {future}")
+
+# Subtract time
+past = now - timedelta(hours=24)
+print(f"24 hours ago: {past}")
+
+# Time difference
+dt1 = datetime(2024, 1, 15, 10, 0, 0)
+dt2 = datetime(2024, 1, 15, 11, 30, 0)
+difference = dt2 - dt1
+print(f"Difference: {difference}")  # 1:30:00
+print(f"Total seconds: {difference.total_seconds()}")  # 5400.0
+```
+
+**IT Example: Log Timestamping**:
+
+```python
+from datetime import datetime
+
+class TimestampedLogger:
+    """Logger that adds timestamps"""
+    
+    def __init__(self, log_file="app.log"):
+        self.log_file = log_file
+    
+    def log(self, level, message):
+        """Log message with timestamp"""
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        log_entry = f"[{timestamp}] [{level}] {message}\n"
+        
+        with open(self.log_file, "a") as f:
+            f.write(log_entry)
+    
+    def info(self, message):
+        self.log("INFO", message)
+    
+    def error(self, message):
+        self.log("ERROR", message)
+
+# Usage
+logger = TimestampedLogger()
+logger.info("Server started")
+logger.error("Connection failed")
+```
+
+**IT Example: Backup Scheduler**:
+
+```python
+from datetime import datetime, timedelta
+
+class BackupScheduler:
+    """Schedule backups based on time"""
+    
+    def __init__(self):
+        self.last_backup = None
+        self.backup_interval = timedelta(hours=24)
+    
+    def should_backup(self):
+        """Check if backup is needed"""
+        if self.last_backup is None:
+            return True
+        
+        time_since_backup = datetime.now() - self.last_backup
+        return time_since_backup >= self.backup_interval
+    
+    def do_backup(self):
+        """Perform backup"""
+        if self.should_backup():
+            print(f"Backing up at {datetime.now()}")
+            self.last_backup = datetime.now()
+            return True
+        else:
+            time_until_next = self.backup_interval - (datetime.now() - self.last_backup)
+            print(f"Next backup in {time_until_next}")
+            return False
+
+# Usage
+scheduler = BackupScheduler()
+scheduler.do_backup()
+```
+
+### Timezone Handling
+
+**Working with Timezones**:
+
+```python
+from datetime import datetime
+import pytz
+
+# Install: pip install pytz
+
+# UTC time
+utc_now = datetime.now(pytz.UTC)
+print(f"UTC: {utc_now}")
+
+# Convert to timezone
+eastern = pytz.timezone('US/Eastern')
+eastern_time = utc_now.astimezone(eastern)
+print(f"Eastern: {eastern_time}")
+```
+
+### Section Summary
+
+- ✅ datetime module basics
+- ✅ Date/time formatting
+- ✅ Time calculations
+- ✅ Timezone handling
+- ✅ IT applications
+
+**Key IT Applications**:
+- Log timestamping
+- Task scheduling
+- Time-based monitoring
+- Report generation
+- Audit trails
+
+**Next**: We'll learn advanced logging and monitoring!
+
+---
+
+<a name="section-28-logging"></a>
+## Section 28: Logging and Monitoring
+**Estimated Time: 2-3 hours**
+
+### Advanced Logging
+
+**Logging Module Deep Dive**:
+
+```python
+import logging
+from logging.handlers import RotatingFileHandler
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('app.log'),
+        logging.StreamHandler()  # Also print to console
+    ]
+)
+
+logger = logging.getLogger(__name__)
+
+# Different log levels
+logger.debug("Debug message")
+logger.info("Info message")
+logger.warning("Warning message")
+logger.error("Error message")
+logger.critical("Critical message")
+```
+
+**Log Rotation**:
+
+```python
+import logging
+from logging.handlers import RotatingFileHandler
+
+# Rotate when file reaches 10MB, keep 5 backup files
+handler = RotatingFileHandler(
+    'app.log',
+    maxBytes=10*1024*1024,  # 10MB
+    backupCount=5
+)
+
+logger = logging.getLogger()
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+
+# Logs will rotate automatically
+```
+
+**Structured Logging**:
+
+```python
+import logging
+import json
+
+class StructuredFormatter(logging.Formatter):
+    """Format logs as JSON"""
+    
+    def format(self, record):
+        log_data = {
+            "timestamp": self.formatTime(record),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+            "module": record.module,
+            "function": record.funcName
+        }
+        
+        if record.exc_info:
+            log_data["exception"] = self.formatException(record.exc_info)
+        
+        return json.dumps(log_data)
+
+# Use structured logging
+handler = logging.StreamHandler()
+handler.setFormatter(StructuredFormatter())
+logger = logging.getLogger()
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+
+logger.info("Server started", extra={"server": "web-01", "port": 80})
+```
+
+**IT Example: Comprehensive Logger**:
+
+```python
+import logging
+import sys
+from logging.handlers import RotatingFileHandler
+from datetime import datetime
+
+class ITLogger:
+    """Comprehensive logging system for IT operations"""
+    
+    def __init__(self, name, log_file="it_operations.log"):
+        self.logger = logging.getLogger(name)
+        self.logger.setLevel(logging.DEBUG)
+        
+        # File handler with rotation
+        file_handler = RotatingFileHandler(
+            log_file,
+            maxBytes=10*1024*1024,  # 10MB
+            backupCount=5
+        )
+        file_handler.setLevel(logging.DEBUG)
+        
+        # Console handler
+        console_handler = logging.StreamHandler(sys.stdout)
+        console_handler.setLevel(logging.INFO)
+        
+        # Formatter
+        formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        
+        file_handler.setFormatter(formatter)
+        console_handler.setFormatter(formatter)
+        
+        self.logger.addHandler(file_handler)
+        self.logger.addHandler(console_handler)
+    
+    def log_operation(self, operation, details):
+        """Log an IT operation"""
+        self.logger.info(f"{operation}: {details}")
+    
+    def log_error(self, operation, error):
+        """Log an error"""
+        self.logger.error(f"{operation} failed: {error}", exc_info=True)
+    
+    def log_security_event(self, event_type, details):
+        """Log security events"""
+        self.logger.warning(f"SECURITY - {event_type}: {details}")
+
+# Usage
+logger = ITLogger("ServerManager")
+logger.log_operation("Server Start", "web-01 started successfully")
+logger.log_error("Backup", "Failed to connect to database")
+logger.log_security_event("Failed Login", "User: admin, IP: 192.168.1.100")
+```
+
+### Monitoring Metrics
+
+**Basic Metrics Collection**:
+
+```python
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta
+
+class MetricsCollector:
+    """Collect and track system metrics"""
+    
+    def __init__(self):
+        self.metrics = defaultdict(list)
+    
+    def record_metric(self, name, value, timestamp=None):
+        """Record a metric"""
+        if timestamp is None:
+            timestamp = datetime.now()
+        
+        self.metrics[name].append({
+            "value": value,
+            "timestamp": timestamp
+        })
+    
+    def get_average(self, metric_name, minutes=60):
+        """Get average value for last N minutes"""
+        cutoff = datetime.now() - timedelta(minutes=minutes)
+        recent = [
+            m["value"] for m in self.metrics[metric_name]
+            if m["timestamp"] >= cutoff
+        ]
+        return sum(recent) / len(recent) if recent else 0
+    
+    def get_max(self, metric_name, minutes=60):
+        """Get maximum value"""
+        cutoff = datetime.now() - timedelta(minutes=minutes)
+        recent = [
+            m["value"] for m in self.metrics[metric_name]
+            if m["timestamp"] >= cutoff
+        ]
+        return max(recent) if recent else 0
+
+# Usage
+collector = MetricsCollector()
+collector.record_metric("cpu_usage", 45.5)
+collector.record_metric("cpu_usage", 50.2)
+collector.record_metric("cpu_usage", 48.7)
+
+avg_cpu = collector.get_average("cpu_usage")
+print(f"Average CPU: {avg_cpu:.1f}%")
+```
+
+### Section Summary
+
+- ✅ Advanced logging configuration
+- ✅ Log rotation
+- ✅ Structured logging
+- ✅ Metrics collection
+- ✅ Monitoring systems
+
+**Key IT Applications**:
+- Application logging
+- System monitoring
+- Performance tracking
+- Security event logging
+- Audit trails
+
+**Next**: We'll learn configuration management!
+
+---
+
+<a name="section-29-config"></a>
+## Section 29: Configuration Management
+**Estimated Time: 2-3 hours**
+
+### Introduction to Configuration Management
+
+**Why Configuration Management Matters**:
+- **Flexibility**: Change behavior without changing code
+- **Environment-Specific**: Different configs for dev/prod
+- **Security**: Store secrets separately
+- **Maintainability**: Centralize settings
+
+### ConfigParser (INI Files)
+
+**Reading INI Configuration**:
+
+```python
+import configparser
+
+# Create config
+config = configparser.ConfigParser()
+config.read('config.ini')
+
+# Access values
+db_host = config.get('database', 'host')
+db_port = config.getint('database', 'port')
+debug = config.getboolean('app', 'debug')
+
+# Example config.ini:
+# [database]
+# host = localhost
+# port = 3306
+# name = mydb
+#
+# [app]
+# debug = True
+# log_level = INFO
+```
+
+**Writing Configuration**:
+
+```python
+import configparser
+
+config = configparser.ConfigParser()
+
+config['database'] = {
+    'host': 'localhost',
+    'port': '3306',
+    'name': 'mydb'
+}
+
+config['app'] = {
+    'debug': 'True',
+    'log_level': 'INFO'
+}
+
+with open('config.ini', 'w') as f:
+    config.write(f)
+```
+
+### YAML Configuration
+
+**Installing PyYAML**:
+```bash
+pip install pyyaml
+```
+
+**Working with YAML**:
+
+```python
+import yaml
+
+# Read YAML
+with open('config.yaml', 'r') as f:
+    config = yaml.safe_load(f)
+
+# Access nested values
+db_host = config['database']['host']
+db_port = config['database']['port']
+
+# Example config.yaml:
+# database:
+#   host: localhost
+#   port: 3306
+#   name: mydb
+# app:
+#   debug: true
+#   log_level: INFO
+
+# Write YAML
+config = {
+    'database': {
+        'host': 'localhost',
+        'port': 3306
+    },
+    'app': {
+        'debug': True
+    }
+}
+
+with open('config.yaml', 'w') as f:
+    yaml.dump(config, f, default_flow_style=False)
+```
+
+**IT Example: Server Configuration Manager**:
+
+```python
+import yaml
+from pathlib import Path
+
+class ServerConfigManager:
+    """Manage server configurations"""
+    
+    def __init__(self, config_file="servers.yaml"):
+        self.config_file = Path(config_file)
+        self.config = self.load_config()
+    
+    def load_config(self):
+        """Load configuration from YAML"""
+        if not self.config_file.exists():
+            return {}
+        
+        with open(self.config_file, 'r') as f:
+            return yaml.safe_load(f) or {}
+    
+    def save_config(self):
+        """Save configuration to YAML"""
+        with open(self.config_file, 'w') as f:
+            yaml.dump(self.config, f, default_flow_style=False)
+    
+    def get_server_config(self, server_name):
+        """Get configuration for a server"""
+        return self.config.get('servers', {}).get(server_name, {})
+    
+    def add_server(self, name, ip, port=80, services=None):
+        """Add server configuration"""
+        if 'servers' not in self.config:
+            self.config['servers'] = {}
+        
+        self.config['servers'][name] = {
+            'ip': ip,
+            'port': port,
+            'services': services or []
+        }
+        self.save_config()
+
+# Usage
+manager = ServerConfigManager()
+manager.add_server("web-01", "192.168.1.1", 80, ["http", "https"])
+web_config = manager.get_server_config("web-01")
+print(web_config)
+```
+
+### Environment-Based Configuration
+
+**Configuration from Environment**:
+
+```python
+import os
+from typing import Optional
+
+class Config:
+    """Configuration from environment variables"""
+    
+    def __init__(self):
+        # Database
+        self.db_host = os.getenv("DB_HOST", "localhost")
+        self.db_port = int(os.getenv("DB_PORT", "3306"))
+        self.db_name = os.getenv("DB_NAME", "mydb")
+        self.db_user = os.getenv("DB_USER", "admin")
+        self.db_password = os.getenv("DB_PASSWORD", "")
+        
+        # Application
+        self.debug = os.getenv("DEBUG", "False").lower() == "true"
+        self.log_level = os.getenv("LOG_LEVEL", "INFO")
+        
+        # API
+        self.api_key = os.getenv("API_KEY")
+        self.api_timeout = int(os.getenv("API_TIMEOUT", "30"))
+    
+    def validate(self):
+        """Validate required configuration"""
+        required = ["DB_PASSWORD", "API_KEY"]
+        missing = [key for key in required if not os.getenv(key)]
+        
+        if missing:
+            raise ValueError(f"Missing required environment variables: {missing}")
+        
+        return True
+
+# Usage
+config = Config()
+config.validate()
+print(f"Database: {config.db_host}:{config.db_port}")
+```
+
+### Secrets Management
+
+**Using python-dotenv for Secrets**:
+
+```python
+# Install: pip install python-dotenv
+
+from dotenv import load_dotenv
+import os
+
+# Load from .env file
+load_dotenv()
+
+# Access secrets
+db_password = os.getenv("DB_PASSWORD")
+api_key = os.getenv("API_KEY")
+
+# .env file (never commit this!):
+# DB_PASSWORD=secret_password_123
+# API_KEY=sk-1234567890
+# DEBUG=True
+```
+
+### Section Summary
+
+- ✅ ConfigParser for INI files
+- ✅ YAML configuration
+- ✅ Environment-based configuration
+- ✅ Secrets management
+- ✅ Configuration validation
+
+**Key IT Applications**:
+- Server configuration
+- Application settings
+- Environment management
+- Secrets handling
+- Deployment configuration
+
+**Next**: We'll learn package management!
+
+---
+
+<a name="section-30-packages"></a>
+## Section 30: Package Management and Distribution
+**Estimated Time: 2-3 hours**
+
+### Advanced pip Usage
+
+**pip Commands**:
+
+```bash
+# Install package
+pip install requests
+
+# Install specific version
+pip install requests==2.31.0
+
+# Install from requirements file
+pip install -r requirements.txt
+
+# Upgrade package
+pip install --upgrade requests
+
+# Uninstall package
+pip uninstall requests
+
+# List installed packages
+pip list
+
+# Show package info
+pip show requests
+
+# Freeze current packages
+pip freeze > requirements.txt
+```
+
+**requirements.txt**:
+
+```txt
+# requirements.txt
+requests==2.31.0
+psutil==5.9.5
+aiohttp==3.9.0
+pytest==7.4.3
+python-dotenv==1.0.0
+```
+
+### Virtual Environments (Comprehensive)
+
+**Creating Virtual Environments**:
+
+```bash
+# Create virtual environment
+python -m venv myproject_env
+
+# Activate (Windows)
+myproject_env\Scripts\activate
+
+# Activate (Linux/macOS)
+source myproject_env/bin/activate
+
+# Deactivate
+deactivate
+```
+
+**Virtual Environment Best Practices**:
+
+```python
+# Always use virtual environments for projects
+# 1. Create venv
+# 2. Activate it
+# 3. Install packages
+# 4. Freeze requirements
+# 5. Commit requirements.txt (not venv folder!)
+```
+
+### Creating Your Own Packages
+
+**Package Structure**:
+
+```
+my_package/
+    __init__.py
+    server_utils.py
+    network_utils.py
+    setup.py
+    README.md
+```
+
+**setup.py**:
+
+```python
+from setuptools import setup, find_packages
+
+setup(
+    name="it-utils",
+    version="1.0.0",
+    description="IT utilities package",
+    author="Your Name",
+    packages=find_packages(),
+    install_requires=[
+        "requests>=2.31.0",
+        "psutil>=5.9.0"
+    ],
+    python_requires=">=3.8"
+)
+```
+
+**Installing Your Package**:
+
+```bash
+# Install in development mode
+pip install -e .
+
+# Or install normally
+pip install .
+```
+
+### Section Summary
+
+- ✅ Advanced pip usage
+- ✅ Virtual environments
+- ✅ requirements.txt
+- ✅ Creating packages
+- ✅ Package distribution
+
+**Key IT Applications**:
+- Dependency management
+- Project isolation
+- Package distribution
+- Version control
+- Deployment preparation
+
+**Next**: We'll learn web development basics!
+
+---
+
+<a name="section-31-web"></a>
+## Section 31: Web Development Basics
+**Estimated Time: 2-3 hours**
+
+### Introduction to Web Development
+
+**Why Web Development in IT?**
+- **Dashboards**: Create monitoring dashboards
+- **APIs**: Build REST APIs for automation
+- **Tools**: Create web-based IT tools
+- **Reports**: Generate web-based reports
+
+### Flask Basics
+
+**Installing Flask**:
+```bash
+pip install flask
+```
+
+**Basic Flask Application**:
+
+```python
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "IT Management System"
+
+@app.route('/api/servers', methods=['GET'])
+def get_servers():
+    """Get list of servers"""
+    servers = [
+        {"name": "web-01", "status": "online"},
+        {"name": "db-01", "status": "online"}
+    ]
+    return jsonify(servers)
+
+@app.route('/api/servers/<server_name>', methods=['GET'])
+def get_server(server_name):
+    """Get specific server"""
+    server = {"name": server_name, "status": "online"}
+    return jsonify(server)
+
+@app.route('/api/servers', methods=['POST'])
+def add_server():
+    """Add a new server"""
+    data = request.json
+    # Process server data
+    return jsonify({"message": "Server added", "server": data}), 201
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)
+```
+
+**IT Example: Server Management API**:
+
+```python
+from flask import Flask, jsonify, request
+from datetime import datetime
+
+app = Flask(__name__)
+
+# In-memory storage (use database in production)
+servers = {}
+
+@app.route('/api/servers', methods=['GET'])
+def list_servers():
+    """List all servers"""
+    return jsonify(list(servers.values()))
+
+@app.route('/api/servers', methods=['POST'])
+def create_server():
+    """Create a new server"""
+    data = request.json
+    
+    server = {
+        "name": data["name"],
+        "ip": data["ip"],
+        "port": data.get("port", 80),
+        "status": "offline",
+        "created_at": datetime.now().isoformat()
+    }
+    
+    servers[data["name"]] = server
+    return jsonify(server), 201
+
+@app.route('/api/servers/<name>', methods=['GET'])
+def get_server(name):
+    """Get server by name"""
+    if name not in servers:
+        return jsonify({"error": "Server not found"}), 404
+    return jsonify(servers[name])
+
+@app.route('/api/servers/<name>/status', methods=['PUT'])
+def update_status(name):
+    """Update server status"""
+    if name not in servers:
+        return jsonify({"error": "Server not found"}), 404
+    
+    data = request.json
+    servers[name]["status"] = data["status"]
+    servers[name]["updated_at"] = datetime.now().isoformat()
+    
+    return jsonify(servers[name])
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+```
+
+### Section Summary
+
+- ✅ Flask basics
+- ✅ REST API creation
+- ✅ Request handling
+- ✅ JSON responses
+- ✅ Web development for IT
+
+**Key IT Applications**:
+- Monitoring dashboards
+- REST APIs
+- Web-based tools
+- Configuration interfaces
+- Reporting systems
+
+**Next**: We'll learn data processing!
+
+---
+
+<a name="section-32-data"></a>
+## Section 32: Data Processing and Analysis
+**Estimated Time: 2-3 hours**
+
+### Working with CSV (Advanced)
+
+**Advanced CSV Processing**:
+
+```python
+import csv
+from collections import defaultdict
+
+def analyze_server_logs(csv_file):
+    """Analyze server logs from CSV"""
+    errors_by_server = defaultdict(int)
+    total_requests = 0
+    
+    with open(csv_file, 'r') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            total_requests += 1
+            if row['status'] == 'ERROR':
+                errors_by_server[row['server']] += 1
+    
+    print(f"Total requests: {total_requests}")
+    print("\nErrors by server:")
+    for server, count in errors_by_server.items():
+        print(f"  {server}: {count}")
+```
+
+### Working with Excel
+
+**Installing openpyxl**:
+```bash
+pip install openpyxl
+```
+
+**Reading Excel Files**:
+
+```python
+from openpyxl import load_workbook
+
+# Load workbook
+wb = load_workbook('servers.xlsx')
+ws = wb.active
+
+# Read data
+servers = []
+for row in ws.iter_rows(min_row=2, values_only=True):  # Skip header
+    servers.append({
+        "name": row[0],
+        "ip": row[1],
+        "port": row[2],
+        "status": row[3]
+    })
+
+print(f"Loaded {len(servers)} servers")
+```
+
+**Writing Excel Files**:
+
+```python
+from openpyxl import Workbook
+
+# Create workbook
+wb = Workbook()
+ws = wb.active
+
+# Add headers
+ws.append(["Name", "IP", "Port", "Status"])
+
+# Add data
+servers = [
+    ["web-01", "192.168.1.1", 80, "online"],
+    ["web-02", "192.168.1.2", 80, "online"],
+    ["db-01", "192.168.1.10", 3306, "offline"]
+]
+
+for server in servers:
+    ws.append(server)
+
+# Save
+wb.save('servers.xlsx')
+```
+
+### Data Visualization (Basic)
+
+**Installing matplotlib**:
+```bash
+pip install matplotlib
+```
+
+**Basic Charts**:
+
+```python
+import matplotlib.pyplot as plt
+
+# CPU usage over time
+hours = list(range(24))
+cpu_usage = [45, 50, 48, 52, 55, 60, 65, 70, 68, 65, 60, 55, 50, 48, 45, 50, 55, 60, 65, 70, 68, 65, 60, 55]
+
+plt.plot(hours, cpu_usage)
+plt.xlabel('Hour of Day')
+plt.ylabel('CPU Usage (%)')
+plt.title('CPU Usage Over 24 Hours')
+plt.grid(True)
+plt.show()
+```
+
+### Section Summary
+
+- ✅ Advanced CSV processing
+- ✅ Excel file operations
+- ✅ Data visualization
+- ✅ Report generation
+- ✅ Data analysis
+
+**Key IT Applications**:
+- Log analysis
+- Report generation
+- Data visualization
+- Metrics analysis
+- Trend analysis
+
+**Next**: We'll learn cloud integration!
+
+---
+
+<a name="section-33-cloud"></a>
+## Section 33: Cloud Integration
+**Estimated Time: 2-3 hours**
+
+> **☁️ Related Reading**: For cloud platform concepts, see the [Cloud Platforms: AWS, Azure, GCP](Cloud-Platforms:-AWS,-Azure,-GCP-‐-Compute,-Storage,-IAM,-Billing) guide.
+
+### Introduction to Cloud SDKs
+
+**Why Cloud Integration Matters**:
+- **Automation**: Automate cloud resource management
+- **Monitoring**: Monitor cloud services
+- **Deployment**: Deploy applications to cloud
+- **Cost Management**: Track and optimize costs
+
+### AWS SDK (boto3)
+
+**Installing boto3**:
+```bash
+pip install boto3
+```
+
+**Basic AWS Operations**:
+
+```python
+import boto3
+
+# Create S3 client
+s3 = boto3.client('s3',
+    aws_access_key_id='your-key',
+    aws_secret_access_key='your-secret',
+    region_name='us-east-1'
+)
+
+# List buckets
+buckets = s3.list_buckets()
+for bucket in buckets['Buckets']:
+    print(f"Bucket: {bucket['Name']}")
+
+# Upload file
+s3.upload_file('backup.db', 'my-bucket', 'backups/backup.db')
+
+# Download file
+s3.download_file('my-bucket', 'backups/backup.db', 'local_backup.db')
+```
+
+**IT Example: Automated Backup to S3**:
+
+```python
+import boto3
+from datetime import datetime
+import os
+
+class S3BackupManager:
+    """Manage backups to AWS S3"""
+    
+    def __init__(self, bucket_name, aws_key, aws_secret):
+        self.bucket_name = bucket_name
+        self.s3 = boto3.client('s3',
+            aws_access_key_id=aws_key,
+            aws_secret_access_key=aws_secret
+        )
+    
+    def backup_file(self, local_file, remote_path=None):
+        """Backup a file to S3"""
+        if remote_path is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = os.path.basename(local_file)
+            remote_path = f"backups/{timestamp}/{filename}"
+        
+        try:
+            self.s3.upload_file(local_file, self.bucket_name, remote_path)
+            print(f"✓ Backed up {local_file} to s3://{self.bucket_name}/{remote_path}")
+            return True
+        except Exception as e:
+            print(f"✗ Backup failed: {e}")
+            return False
+    
+    def list_backups(self, prefix="backups/"):
+        """List all backups"""
+        try:
+            response = self.s3.list_objects_v2(
+                Bucket=self.bucket_name,
+                Prefix=prefix
+            )
+            
+            if 'Contents' in response:
+                for obj in response['Contents']:
+                    print(f"  {obj['Key']} ({obj['Size']} bytes)")
+            return True
+        except Exception as e:
+            print(f"Error listing backups: {e}")
+            return False
+
+# Usage
+backup_manager = S3BackupManager(
+    "my-backup-bucket",
+    "your-aws-key",
+    "your-aws-secret"
+)
+backup_manager.backup_file("database.db")
+backup_manager.list_backups()
+```
+
+### Azure SDK
+
+**Installing Azure SDK**:
+```bash
+pip install azure-storage-blob
+```
+
+**Basic Azure Operations**:
+
+```python
+from azure.storage.blob import BlobServiceClient
+
+# Connect to Azure Storage
+connection_string = "your-connection-string"
+blob_service = BlobServiceClient.from_connection_string(connection_string)
+
+# List containers
+containers = blob_service.list_containers()
+for container in containers:
+    print(f"Container: {container.name}")
+
+# Upload blob
+blob_client = blob_service.get_blob_client(
+    container="backups",
+    blob="backup.db"
+)
+with open("backup.db", "rb") as data:
+    blob_client.upload_blob(data)
+```
+
+### GCP SDK
+
+**Installing GCP SDK**:
+```bash
+pip install google-cloud-storage
+```
+
+**Basic GCP Operations**:
+
+```python
+from google.cloud import storage
+
+# Create client
+client = storage.Client()
+
+# List buckets
+buckets = client.list_buckets()
+for bucket in buckets:
+    print(f"Bucket: {bucket.name}")
+
+# Upload file
+bucket = client.bucket("my-bucket")
+blob = bucket.blob("backups/backup.db")
+blob.upload_from_filename("backup.db")
+```
+
+### Section Summary
+
+- ✅ AWS SDK (boto3)
+- ✅ Azure SDK
+- ✅ GCP SDK
+- ✅ Cloud storage operations
+- ✅ Cloud automation
+
+**Key IT Applications**:
+- Cloud backups
+- Resource management
+- Cost monitoring
+- Deployment automation
+- Cloud monitoring
+
+**Next**: We'll learn DevOps automation!
+
+---
+
+<a name="section-34-devops"></a>
+## Section 34: DevOps Automation
+**Estimated Time: 2-3 hours**
+
+> **🔧 Related Reading**: For CI/CD concepts, see the [GitHub & CI/CD](GitHub-&-CI-CD-Complete-Beginner's-to-Advanced) guide. For Infrastructure as Code, see [Infrastructure as Code (IaC)](Infrastructure-as-Code-(IaC)).
+
+### Introduction to DevOps Automation
+
+**What is DevOps?**
+DevOps combines development and operations to automate software delivery and infrastructure management.
+
+**Why DevOps Automation Matters**:
+- **Speed**: Deploy faster
+- **Reliability**: Fewer errors
+- **Consistency**: Same process every time
+- **Scalability**: Handle growth easily
+
+### Docker Basics
+
+**Installing Docker Python SDK**:
+```bash
+pip install docker
+```
+
+**Basic Docker Operations**:
+
+```python
+import docker
+
+# Connect to Docker
+client = docker.from_env()
+
+# List containers
+containers = client.containers.list()
+for container in containers:
+    print(f"Container: {container.name} - Status: {container.status}")
+
+# Run a container
+container = client.containers.run(
+    "nginx:latest",
+    detach=True,
+    ports={'80/tcp': 8080},
+    name="my-nginx"
+)
+
+# Stop container
+container.stop()
+
+# Remove container
+container.remove()
+```
+
+**IT Example: Container Management**:
+
+```python
+import docker
+from datetime import datetime
+
+class ContainerManager:
+    """Manage Docker containers"""
+    
+    def __init__(self):
+        self.client = docker.from_env()
+    
+    def list_containers(self, all_containers=False):
+        """List all containers"""
+        containers = self.client.containers.list(all=all_containers)
+        return [
+            {
+                "name": c.name,
+                "status": c.status,
+                "image": c.image.tags[0] if c.image.tags else "unknown"
+            }
+            for c in containers
+        ]
+    
+    def start_container(self, container_name):
+        """Start a container"""
+        try:
+            container = self.client.containers.get(container_name)
+            container.start()
+            return True, f"Container {container_name} started"
+        except docker.errors.NotFound:
+            return False, f"Container {container_name} not found"
+    
+    def stop_container(self, container_name):
+        """Stop a container"""
+        try:
+            container = self.client.containers.get(container_name)
+            container.stop()
+            return True, f"Container {container_name} stopped"
+        except docker.errors.NotFound:
+            return False, f"Container {container_name} not found"
+
+# Usage
+manager = ContainerManager()
+containers = manager.list_containers()
+for container in containers:
+    print(f"{container['name']}: {container['status']}")
+```
+
+### CI/CD Integration
+
+**GitHub Actions Example** (YAML):
+
+```yaml
+# .github/workflows/python-app.yml
+name: Python Application
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.11'
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+    - name: Run tests
+      run: |
+        pytest
+```
+
+### Deployment Scripts
+
+**IT Example: Deployment Automation**:
+
+```python
+import subprocess
+import os
+from pathlib import Path
+
+class DeploymentManager:
+    """Automate application deployment"""
+    
+    def __init__(self, project_path):
+        self.project_path = Path(project_path)
+    
+    def deploy(self, environment="production"):
+        """Deploy application"""
+        print(f"Deploying to {environment}...")
+        
+        # 1. Run tests
+        print("Running tests...")
+        result = subprocess.run(["pytest"], cwd=self.project_path)
+        if result.returncode != 0:
+            print("✗ Tests failed - deployment aborted")
+            return False
+        
+        # 2. Build
+        print("Building application...")
+        # Build steps here
+        
+        # 3. Deploy
+        print(f"Deploying to {environment}...")
+        # Deployment steps here
+        
+        print("✓ Deployment complete")
+        return True
+
+# Usage
+deployer = DeploymentManager(".")
+deployer.deploy("production")
+```
+
+### Section Summary
+
+- ✅ Docker basics
+- ✅ Container management
+- ✅ CI/CD integration
+- ✅ Deployment automation
+- ✅ DevOps practices
+
+**Key IT Applications**:
+- Container orchestration
+- Automated deployments
+- CI/CD pipelines
+- Infrastructure automation
+- Monitoring integration
+
+**Next**: Advanced IT projects!
+
+---
+
+<a name="section-35-projects"></a>
+## Section 35: Advanced IT Projects
+**Estimated Time: 2-3 hours**
+
+### Project 1: Complete Server Monitoring System
+
+```python
+# complete_monitoring_system.py
+import asyncio
+import aiohttp
+import sqlite3
+import json
+from datetime import datetime
+from typing import List, Dict
+
+class CompleteMonitoringSystem:
+    """Complete server monitoring system"""
+    
+    def __init__(self, db_file="monitoring.db"):
+        self.db_file = db_file
+        self.servers = []
+        self.init_database()
+    
+    def init_database(self):
+        """Initialize monitoring database"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS servers (
+                id INTEGER PRIMARY KEY,
+                name TEXT UNIQUE,
+                url TEXT,
+                created_at TIMESTAMP
+            )
+        """)
+        
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS checks (
+                id INTEGER PRIMARY KEY,
+                server_id INTEGER,
+                status TEXT,
+                response_time REAL,
+                timestamp TIMESTAMP,
+                FOREIGN KEY (server_id) REFERENCES servers(id)
+            )
+        """)
+        
+        conn.commit()
+        conn.close()
+    
+    def add_server(self, name, url):
+        """Add server to monitor"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        try:
+            cursor.execute("""
+                INSERT INTO servers (name, url, created_at)
+                VALUES (?, ?, ?)
+            """, (name, url, datetime.now()))
+            conn.commit()
+            return True
+        except sqlite3.IntegrityError:
+            return False
+        finally:
+            conn.close()
+    
+    async def check_server(self, session, server_id, url):
+        """Check a single server"""
+        try:
+            start = datetime.now()
+            async with session.get(url, timeout=5) as response:
+                duration = (datetime.now() - start).total_seconds()
+                status = "online" if response.status == 200 else "error"
+                
+                # Store check result
+                conn = sqlite3.connect(self.db_file)
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT INTO checks (server_id, status, response_time, timestamp)
+                    VALUES (?, ?, ?, ?)
+                """, (server_id, status, duration, datetime.now()))
+                conn.commit()
+                conn.close()
+                
+                return {"server_id": server_id, "status": status, "time": duration}
+        except Exception as e:
+            conn = sqlite3.connect(self.db_file)
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO checks (server_id, status, response_time, timestamp)
+                VALUES (?, ?, ?, ?)
+            """, (server_id, "error", None, datetime.now()))
+            conn.commit()
+            conn.close()
+            return {"server_id": server_id, "status": "error", "error": str(e)}
+    
+    async def check_all_servers(self):
+        """Check all servers concurrently"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, name, url FROM servers")
+        servers = cursor.fetchall()
+        conn.close()
+        
+        async with aiohttp.ClientSession() as session:
+            tasks = [
+                self.check_server(session, server_id, url)
+                for server_id, name, url in servers
+            ]
+            results = await asyncio.gather(*tasks)
+        
+        return results
+    
+    def generate_report(self, hours=24):
+        """Generate monitoring report"""
+        conn = sqlite3.connect(self.db_file)
+        cursor = conn.cursor()
+        
+        cutoff = datetime.now().timestamp() - (hours * 3600)
+        
+        cursor.execute("""
+            SELECT s.name, c.status, COUNT(*) as count
+            FROM checks c
+            JOIN servers s ON c.server_id = s.id
+            WHERE c.timestamp > ?
+            GROUP BY s.name, c.status
+        """, (cutoff,))
+        
+        results = cursor.fetchall()
+        conn.close()
+        
+        print("=" * 60)
+        print(f"MONITORING REPORT (Last {hours} hours)")
+        print("=" * 60)
+        
+        for name, status, count in results:
+            print(f"{name}: {status} - {count} checks")
+        
+        return results
+
+# Usage
+async def main():
+    monitor = CompleteMonitoringSystem()
+    monitor.add_server("Google", "https://google.com")
+    monitor.add_server("GitHub", "https://github.com")
+    
+    # Check all servers
+    results = await monitor.check_all_servers()
+    
+    # Generate report
+    monitor.generate_report()
+
+# asyncio.run(main())
+```
+
+### Project 2: Automated Backup System
+
+```python
+# automated_backup_system.py
+import os
+import shutil
+import tarfile
+from datetime import datetime
+from pathlib import Path
+
+class AutomatedBackupSystem:
+    """Automated backup system"""
+    
+    def __init__(self, backup_dir="/backups"):
+        self.backup_dir = Path(backup_dir)
+        self.backup_dir.mkdir(exist_ok=True)
+    
+    def backup_directory(self, source_dir, backup_name=None):
+        """Backup a directory"""
+        source = Path(source_dir)
+        if not source.exists():
+            raise FileNotFoundError(f"Source directory not found: {source_dir}")
+        
+        if backup_name is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            backup_name = f"{source.name}_{timestamp}"
+        
+        backup_path = self.backup_dir / f"{backup_name}.tar.gz"
+        
+        # Create tar archive
+        with tarfile.open(backup_path, "w:gz") as tar:
+            tar.add(source, arcname=source.name)
+        
+        print(f"✓ Backed up {source_dir} to {backup_path}")
+        return backup_path
+    
+    def cleanup_old_backups(self, days_to_keep=7):
+        """Remove backups older than specified days"""
+        cutoff = datetime.now().timestamp() - (days_to_keep * 86400)
+        deleted = 0
+        
+        for backup_file in self.backup_dir.glob("*.tar.gz"):
+            if backup_file.stat().st_mtime < cutoff:
+                backup_file.unlink()
+                deleted += 1
+                print(f"Deleted old backup: {backup_file.name}")
+        
+        print(f"Cleaned up {deleted} old backups")
+        return deleted
+
+# Usage
+backup_system = AutomatedBackupSystem()
+backup_system.backup_directory("/var/www")
+backup_system.cleanup_old_backups(days_to_keep=7)
+```
+
+### Project 3: Configuration Management Tool
+
+```python
+# config_management_tool.py
+import yaml
+import json
+from pathlib import Path
+from typing import Dict, Any
+
+class ConfigurationManager:
+    """Comprehensive configuration management"""
+    
+    def __init__(self, config_dir="configs"):
+        self.config_dir = Path(config_dir)
+        self.config_dir.mkdir(exist_ok=True)
+    
+    def load_config(self, name: str, format: str = "yaml") -> Dict[str, Any]:
+        """Load configuration file"""
+        if format == "yaml":
+            file_path = self.config_dir / f"{name}.yaml"
+            with open(file_path, 'r') as f:
+                return yaml.safe_load(f)
+        elif format == "json":
+            file_path = self.config_dir / f"{name}.json"
+            with open(file_path, 'r') as f:
+                return json.load(f)
+    
+    def save_config(self, name: str, config: Dict[str, Any], format: str = "yaml"):
+        """Save configuration file"""
+        if format == "yaml":
+            file_path = self.config_dir / f"{name}.yaml"
+            with open(file_path, 'w') as f:
+                yaml.dump(config, f, default_flow_style=False)
+        elif format == "json":
+            file_path = self.config_dir / f"{name}.json"
+            with open(file_path, 'w') as f:
+                json.dump(config, f, indent=2)
+    
+    def validate_config(self, config: Dict[str, Any], required_keys: list) -> bool:
+        """Validate configuration has required keys"""
+        missing = [key for key in required_keys if key not in config]
+        if missing:
+            raise ValueError(f"Missing required keys: {missing}")
+        return True
+
+# Usage
+manager = ConfigurationManager()
+server_config = {
+    "name": "web-01",
+    "ip": "192.168.1.1",
+    "port": 80,
+    "services": ["http", "https"]
+}
+manager.save_config("web-01", server_config)
+loaded = manager.load_config("web-01")
+```
+
+### Practice Exercises
+
+**Exercise 1: Build Complete System**
+```python
+# Build a complete IT management system with:
+# - Server monitoring
+# - Configuration management
+# - Automated backups
+# - Logging
+# - Reporting
+```
+
+**Exercise 2: Integration Project**
+```python
+# Create a project that integrates:
+# - Multiple APIs
+# - Database operations
+# - File processing
+# - Cloud storage
+# - Web interface
+```
+
+### Section Summary
+
+- ✅ Complete monitoring systems
+- ✅ Automated backup systems
+- ✅ Configuration management
+- ✅ Integration projects
+- ✅ Production-ready code
+
+**Key IT Applications**:
+- Enterprise monitoring
+- Automated operations
+- Configuration management
+- System integration
+- Production deployments
+
+**Next**: We'll learn about troubleshooting common issues!
 
 ---
 
@@ -5588,7 +12411,7 @@ with open("data.txt", "r", encoding="utf-8") as file:
 ---
 
 <a name="section-19-function-reference"></a>
-## Complete Function Reference
+## Section 19: Complete Function Reference
 
 ### Built-in Functions (Most Used in IT)
 
