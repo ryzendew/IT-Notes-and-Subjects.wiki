@@ -75,6 +75,8 @@ for server in servers:
         print(f"{server} is DOWN ✗")
 ```
 
+> **🌐 Related Reading**: Learn more about networking fundamentals, IP addresses, and subnetting in the [Networking Fundamentals](Networking-Fundamentals:-TCP-IP,-DNS,-DHCP,-Routing,-Switching,-Firewalls) and [Subnet Notes for Beginners](Subnet-Notes-for-Beginners) guides.
+
 **Example 2: Log File Analysis**
 ```python
 # Analyzing server logs to find errors
@@ -986,6 +988,9 @@ http_port = 80
 https_port = 443
 ssh_port = 22
 database_port = 3306
+```
+
+> **🌐 Related Reading**: Understanding network ports and protocols? Check the [Networking Fundamentals](Networking-Fundamentals:-TCP-IP,-DNS,-DHCP,-Routing,-Switching,-Firewalls) guide for detailed explanations.
 
 # File sizes (in bytes)
 file_size = 1048576  # 1 MB
@@ -1394,6 +1399,8 @@ print(f"is_online is {type(is_online).__name__}")
 ## Section 4: Algebra Basics in Python - Beginner Level
 **Estimated Time: 2-3 hours**
 
+> **📚 Related Reading**: For a deeper dive into algebra concepts, see the [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) wiki page.
+
 ### Why Algebra Matters in IT
 
 Algebra is everywhere in IT:
@@ -1410,6 +1417,8 @@ users_per_gb = 1000 / 50  # 20 users per GB
 total_capacity_gb = 10
 max_users = users_per_gb * total_capacity_gb  # 200 users
 ```
+
+> **📚 Related Reading**: Need help with these calculations? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) covers working with formulas and solving equations step-by-step.
 
 ### Basic Arithmetic Operations
 
@@ -3417,6 +3426,8 @@ for service in sorted(all_services):
 ## Section 8: Algebra in Python - Intermediate Level
 **Estimated Time: 2-3 hours**
 
+> **📚 Related Reading**: Building on beginner algebra? Review the [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) for foundational concepts before diving into intermediate topics.
+
 ### Working with Equations
 
 **Solving Linear Equations**:
@@ -3449,6 +3460,8 @@ def calculate_bandwidth(users, data_per_user_mb, time_seconds):
 bandwidth = calculate_bandwidth(1000, 10, 60)  # 1000 users, 10MB each, 60 seconds
 print(f"Required bandwidth: {bandwidth:.2f} Mbps")
 ```
+
+> **📚 Related Reading**: Working with formulas and equations? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) explains how to set up and solve equations like this one.
 
 **Systems of Equations**:
 
@@ -3688,7 +3701,11 @@ print(f"Average RAM: {avg_ram:.1f}%")
 print(f"Average Disk: {avg_disk:.1f}%")
 ```
 
+> **📚 Related Reading**: Working with matrices and multi-dimensional data? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) covers matrix operations and mathematical concepts that apply here.
+
 ### Statistics and Data Analysis
+
+> **📚 Related Reading**: For more on statistical concepts and mathematical analysis, see the [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) for foundational math concepts.
 
 **Mean, Median, Mode**:
 
@@ -3722,6 +3739,8 @@ print(f"  Median: {statistics.median(cpu_readings):.1f}%")
 print(f"  Std Dev: {statistics.stdev(cpu_readings):.2f}%")
 ```
 
+> **📚 Related Reading**: Need help understanding mean, median, and statistical concepts? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) explains these mathematical concepts clearly.
+
 **Percentiles and Quartiles**:
 
 ```python
@@ -3747,6 +3766,8 @@ print(f"\nResponse Time Percentiles:")
 print(f"  95th: {p95:.1f}ms")
 print(f"  99th: {p99:.1f}ms")
 ```
+
+> **📚 Related Reading**: Understanding percentiles and statistical analysis? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) covers mathematical foundations for data analysis.
 
 ### Complete Intermediate Algebra Example
 
@@ -3793,6 +3814,8 @@ def linear_regression(x_data, y_data):
     b = (sum_y - m * sum_x) / n
     
     return m, b
+
+> **📚 Related Reading**: Working with equations and formulas? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) explains how to work with linear equations and solve for variables.
 
 m, b = linear_regression(daily_users, daily_cpu)
 print(f"\nCPU-User Relationship:")
@@ -4042,6 +4065,8 @@ log_event("Backup completed successfully")
 
 ### Working with CSV Files
 
+> **💾 Related Reading**: Need to work with databases? Check out the [Databases: SQL vs NoSQL](Databases:-SQL-vs-NoSQL,-indexing,-normalization,-transactions.) guide for database concepts that complement file-based data storage.
+
 **Reading CSV**:
 
 ```python
@@ -4075,6 +4100,8 @@ with open("servers.csv", "r") as file:
             print(f"✓ {server['name']} is online")
     print(f"\nTotal online: {online_count}")
 ```
+
+> **🌐 Related Reading**: Understanding IP addresses and network ports? Check the [Networking Fundamentals](Networking-Fundamentals:-TCP-IP,-DNS,-DHCP,-Routing,-Switching,-Firewalls) guide. For database concepts, see [Databases: SQL vs NoSQL](Databases:-SQL-vs-NoSQL,-indexing,-normalization,-transactions.).
 
 **Writing CSV**:
 
@@ -4643,6 +4670,8 @@ hostname = os.uname().nodename
 current_dir = os.getcwd()
 ```
 
+> **🐧 Related Reading**: Working with Linux systems? The [Linux Fundamentals](Linux-Fundamentals) guide covers system administration, file operations, and command-line tools that complement Python scripting.
+
 **sys Module** (System):
 
 ```python
@@ -4903,6 +4932,8 @@ server.set_status("online")  # OK
 ## Section 13: Algebra in Python - Advanced Level
 **Estimated Time: 2-3 hours**
 
+> **📚 Related Reading**: Make sure you've mastered the basics! Review [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) and intermediate algebra concepts before tackling advanced topics.
+
 ### Advanced Mathematical Functions
 
 **Logarithmic Functions**:
@@ -4930,6 +4961,8 @@ growth_factor = 2
 years = math.log(target / initial, growth_factor)
 print(f"Years to reach 1000x: {years:.2f}")
 ```
+
+> **📚 Related Reading**: Understanding exponential growth and logarithms? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) explains these mathematical concepts in simple terms.
 
 **Trigonometric Functions**:
 
@@ -4984,6 +5017,8 @@ phase = math.atan2(signal.imag, signal.real)
 print(f"Amplitude: {amplitude}, Phase: {phase:.2f} radians")
 ```
 
+> **📚 Related Reading**: Working with complex numbers and trigonometry? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) covers mathematical foundations that help understand these concepts.
+
 ### Advanced Statistics
 
 **Correlation and Regression**:
@@ -5031,6 +5066,8 @@ std_dev = 10
 prob_under_60 = normal_pdf(60, mean_response, std_dev)
 print(f"Probability: {prob_under_60:.4f}")
 ```
+
+> **📚 Related Reading**: Understanding statistics and probability distributions? The [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) provides foundational math concepts that support statistical analysis.
 
 ### Section Summary
 
