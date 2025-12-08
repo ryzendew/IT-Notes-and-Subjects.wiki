@@ -7,23 +7,23 @@
 ## 📚 Table of Contents
 
 ### **Part 1: Foundations (Beginner Level - 6-9 hours)**
-1. [Introduction to Python and IT](#section-1-introduction)
-2. [Setting Up Your Python Environment](#section-2-setup)
-3. [Variables, Data Types, and Basic Operations](#section-3-variables)
-4. [Algebra Basics in Python - Beginner Level](#section-4-algebra-beginner)
-5. [Control Flow: Making Decisions](#section-5-control-flow)
-6. [Functions: Reusable Code Blocks](#section-6-functions)
+1. [Introduction to Python and IT](#section-1-introduction-to-python-and-it)
+2. [Setting Up Your Python Environment](#section-2-setting-up-your-python-environment)
+3. [Variables, Data Types, and Basic Operations](#section-3-variables-data-types-and-basic-operations)
+4. [Algebra Basics in Python - Beginner Level](#section-4-algebra-basics-in-python---beginner-level)
+5. [Control Flow: Making Decisions](#section-5-control-flow-making-decisions)
+6. [Functions: Reusable Code Blocks](#section-6-functions-reusable-code-blocks)
 
 ### **Part 2: Intermediate Concepts (6-9 hours)**
-7. [Data Structures: Lists, Tuples, Dictionaries, Sets](#section-7-data-structures)
-8. [Algebra in Python - Intermediate Level](#section-8-algebra-intermediate)
-9. [File Handling and Data Management](#section-9-file-handling)
-10. [Error Handling and Debugging](#section-10-error-handling)
-11. [Modules, Packages, and Code Organization](#section-11-modules)
-12. [Object-Oriented Programming (OOP)](#section-12-oop)
+7. [Data Structures: Lists, Tuples, Dictionaries, Sets](#section-7-data-structures-lists-tuples-dictionaries-sets)
+8. [Algebra in Python - Intermediate Level](#section-8-algebra-in-python---intermediate-level)
+9. [File Handling and Data Management](#section-9-file-handling-and-data-management)
+10. [Error Handling and Debugging](#section-10-error-handling-and-debugging)
+11. [Modules, Packages, and Code Organization](#section-11-modules-packages-and-code-organization)
+12. [Object-Oriented Programming (OOP)](#section-12-object-oriented-programming-oop)
 
 ### **Part 3: Advanced Topics (6-9 hours)**
-13. [Algebra in Python - Advanced Level](#section-13-algebra-advanced)
+13. [Algebra in Python - Advanced Level](#section-13-algebra-in-python---advanced-level)
 14. [Advanced Python Features](#section-14-advanced-features)
 15. [Python for IT: Networking, System Administration, Automation](#section-15-it-applications)
 16. [Working with APIs and Web Services](#section-16-apis)
@@ -32,11 +32,12 @@
 
 ### **Part 4: Reference and Troubleshooting**
 19. [Complete Function Reference](#section-19-function-reference)
-20. [Troubleshooting Common Issues](#section-20-troubleshooting)
-21. [IT-Specific Python Projects](#section-21-it-projects)
+20. [Troubleshooting Common Issues](#section-20-troubleshooting-common-issues)
+21. [IT-Specific Python Projects](#section-21-it-specific-python-projects)
 
 ---
 
+<a name="section-1-introduction-to-python-and-it"></a>
 ## Section 1: Introduction to Python and IT
 **Estimated Time: 2-3 hours**
 
@@ -228,6 +229,7 @@ print(f"Python Version: {platform.python_version()}")
 
 ---
 
+<a name="section-2-setting-up-your-python-environment"></a>
 ## Section 2: Setting Up Your Python Environment
 **Estimated Time: 2-3 hours**
 
@@ -730,6 +732,7 @@ print("System check complete!")
 
 ---
 
+<a name="section-3-variables-data-types-and-basic-operations"></a>
 ## Section 3: Variables, Data Types, and Basic Operations
 **Estimated Time: 2-3 hours**
 
@@ -1396,6 +1399,7 @@ print(f"is_online is {type(is_online).__name__}")
 
 ---
 
+<a name="section-4-algebra-basics-in-python---beginner-level"></a>
 ## Section 4: Algebra Basics in Python - Beginner Level
 **Estimated Time: 2-3 hours**
 
@@ -1894,6 +1898,7 @@ else:
 
 ---
 
+<a name="section-5-control-flow-making-decisions"></a>
 ## Section 5: Control Flow: Making Decisions
 **Estimated Time: 2-3 hours**
 
@@ -2398,6 +2403,7 @@ else:
 
 ---
 
+<a name="section-6-functions-reusable-code-blocks"></a>
 ## Section 6: Functions: Reusable Code Blocks
 **Estimated Time: 2-3 hours**
 
@@ -2939,6 +2945,7 @@ print(f"  Online %: {stats['online_percentage']:.1f}%")
 
 ---
 
+<a name="section-7-data-structures-lists-tuples-dictionaries-sets"></a>
 ## Section 7: Data Structures: Lists, Tuples, Dictionaries, Sets
 **Estimated Time: 2-3 hours**
 
@@ -3423,6 +3430,7 @@ for service in sorted(all_services):
 
 ---
 
+<a name="section-8-algebra-in-python---intermediate-level"></a>
 ## Section 8: Algebra in Python - Intermediate Level
 **Estimated Time: 2-3 hours**
 
@@ -3897,6 +3905,7 @@ print(f"  Projected users in 30 days: {projected_users:.0f}")
 
 ---
 
+<a name="section-9-file-handling-and-data-management"></a>
 ## Section 9: File Handling and Data Management
 **Estimated Time: 2-3 hours**
 
@@ -4401,6 +4410,7 @@ analyze_log_file("server.log")
 
 ---
 
+<a name="section-10-error-handling-and-debugging"></a>
 ## Section 10: Error Handling and Debugging
 **Estimated Time: 2-3 hours**
 
@@ -4591,6 +4601,7 @@ def process_server(server_name):
 
 ---
 
+<a name="section-11-modules-packages-and-code-organization"></a>
 ## Section 11: Modules, Packages, and Code Organization
 **Estimated Time: 2-3 hours**
 
@@ -4785,6 +4796,7 @@ result = ping_host("192.168.1.1")
 
 ---
 
+<a name="section-12-object-oriented-programming-oop"></a>
 ## Section 12: Object-Oriented Programming (OOP)
 **Estimated Time: 2-3 hours**
 
@@ -4929,6 +4941,7 @@ server.set_status("online")  # OK
 
 ---
 
+<a name="section-13-algebra-in-python---advanced-level"></a>
 ## Section 13: Algebra in Python - Advanced Level
 **Estimated Time: 2-3 hours**
 
@@ -5085,6 +5098,7 @@ print(f"Probability: {prob_under_60:.4f}")
 
 ---
 
+<a name="section-21-it-specific-python-projects"></a>
 ## Section 21: IT-Specific Python Projects
 **Estimated Time: 2-3 hours**
 
@@ -5231,6 +5245,7 @@ print(f"Server: {server_name}")
 
 ---
 
+<a name="section-20-troubleshooting-common-issues"></a>
 ## Section 20: Troubleshooting Common Issues
 **Estimated Time: 2-3 hours**
 
@@ -5572,6 +5587,7 @@ with open("data.txt", "r", encoding="utf-8") as file:
 
 ---
 
+<a name="section-19-function-reference"></a>
 ## Complete Function Reference
 
 ### Built-in Functions (Most Used in IT)
