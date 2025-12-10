@@ -10,9 +10,10 @@
 1. [Introduction to Python and IT](#section-1-introduction-to-python-and-it)
 2. [Setting Up Your Python Environment](#section-2-setting-up-your-python-environment)
 3. [Variables, Data Types, and Basic Operations](#section-3-variables-data-types-and-basic-operations)
-4. [Algebra Basics in Python - Beginner Level](#section-4-algebra-basics-in-python---beginner-level)
-5. [Control Flow: Making Decisions](#section-5-control-flow-making-decisions)
-6. [Functions: Reusable Code Blocks](#section-6-functions-reusable-code-blocks)
+4. [Conditional Statements - Complete Beginner's Guide](#section-4-conditional-statements-complete-guide) ⚠️ **CRITICAL - READ THIS FIRST!**
+5. [Algebra Basics in Python - Beginner Level](#section-5-algebra-basics-in-python---beginner-level)
+6. [Control Flow: Making Decisions (Loops)](#section-6-control-flow-making-decisions)
+7. [Functions: Reusable Code Blocks](#section-7-functions-reusable-code-blocks)
 
 ### **Part 2: Intermediate Concepts (6-9 hours)**
 7. [Data Structures: Lists, Tuples, Dictionaries, Sets](#section-7-data-structures-lists-tuples-dictionaries-sets)
@@ -1409,12 +1410,12 @@ print(f"is_online is {type(is_online).__name__}")
 - Resource usage stored as floats
 - Type conversion needed when reading user input or files
 
-**Next**: We'll learn algebra basics in Python and how math applies to IT!
+**Next**: We'll learn conditional statements - how to make decisions in your code! This is CRITICAL to understand before moving forward!
 
 ---
 
-<a name="section-4-algebra-basics-in-python---beginner-level"></a>
-## Section 4: Algebra Basics in Python - Beginner Level
+<a name="section-5-algebra-basics-in-python---beginner-level"></a>
+## Section 5: Algebra Basics in Python - Beginner Level
 **Estimated Time: 2-3 hours**
 
 > **📚 Related Reading**: For a deeper dive into algebra concepts, see the [Algebra Complete Guide for Beginners](Algebra-Complete-Guide-for-Beginners) wiki page.
@@ -1908,12 +1909,1497 @@ else:
 - Cost calculations
 - Percentage calculations
 
-**Next**: We'll learn control flow - how to make decisions in your code!
+**Next**: We'll learn conditional statements - how to make decisions in your code! This is CRITICAL to understand before moving forward!
 
 ---
 
-<a name="section-5-control-flow-making-decisions"></a>
-## Section 5: Control Flow: Making Decisions
+<a name="section-4-conditional-statements-complete-guide"></a>
+## Section 4: Conditional Statements - Complete Beginner's Guide
+**Estimated Time: 3-4 hours**
+
+> **⚠️ CRITICAL SECTION**: This section explains HOW conditional statements work in complete detail. Understanding this is essential before learning anything else in Python. Take your time, read every example, and practice each concept!
+
+### Why Conditional Statements Are Essential
+
+**Think of it this way**: Without conditional statements, Python can only do things in a straight line, like a robot that does the same thing every time. But in IT, we need our programs to:
+- **Check** if a server is online before trying to connect
+- **Decide** what to do based on different situations
+- **Respond** differently to different inputs
+- **Handle** errors and edge cases
+
+**Real-World IT Analogy**: 
+Imagine you're a security guard at a data center:
+- **IF** someone has a valid ID badge → let them in
+- **ELSE IF** they're a visitor → check them in at the front desk
+- **ELSE** → deny access and alert security
+
+This is exactly what conditional statements do in code!
+
+### What is a Conditional Statement? (Complete Explanation)
+
+A conditional statement is code that says: **"IF something is true, THEN do this, OTHERWISE do that."**
+
+**The Simplest Form**:
+```python
+if condition:
+    do_something()
+```
+
+**Breaking it down word by word**:
+1. **`if`** - This is a Python keyword that means "check if"
+2. **`condition`** - This is something that can be True or False
+3. **`:`** - The colon tells Python "here comes the code to run IF the condition is True"
+4. **`do_something()`** - This is the code that runs ONLY if the condition is True
+
+**Visual Representation**:
+```
+Start
+  ↓
+Is condition True?
+  ↓           ↓
+ YES         NO
+  ↓           ↓
+Do this    Skip this
+  ↓           ↓
+  └─────→ Continue
+```
+
+### Understanding True and False (Boolean Values)
+
+Before we can use conditionals, you MUST understand True and False.
+
+**In Python**:
+- `True` means "yes" or "correct" or "this is happening"
+- `False` means "no" or "incorrect" or "this is not happening"
+
+**Examples**:
+```python
+# These are all True
+server_online = True
+user_authenticated = True
+file_exists = True
+
+# These are all False
+server_online = False
+user_authenticated = False
+file_exists = False
+```
+
+**Important**: In Python, `True` and `False` must be capitalized exactly like that!
+
+### How Python Evaluates Conditions
+
+Python looks at a condition and asks: "Is this True or False?"
+
+**Example 1: Simple Comparison**
+```python
+cpu_usage = 85
+
+# Python evaluates: is 85 > 80?
+# Answer: YES, so this is True
+if cpu_usage > 80:
+    print("CPU is high!")
+```
+
+**Step-by-Step What Happens**:
+1. Python sees `if cpu_usage > 80:`
+2. Python looks at `cpu_usage` - it's 85
+3. Python asks: "Is 85 > 80?" 
+4. Answer: YES (True)
+5. Since it's True, Python runs the code inside (the print statement)
+6. Output: "CPU is high!"
+
+**Example 2: When Condition is False**
+```python
+cpu_usage = 50
+
+# Python evaluates: is 50 > 80?
+# Answer: NO, so this is False
+if cpu_usage > 80:
+    print("This won't print!")
+
+# Since condition was False, Python skips the print
+# Nothing happens - no output!
+```
+
+**Step-by-Step What Happens**:
+1. Python sees `if cpu_usage > 80:`
+2. Python looks at `cpu_usage` - it's 50
+3. Python asks: "Is 50 > 80?"
+4. Answer: NO (False)
+5. Since it's False, Python SKIPS the code inside
+6. No output - the program continues to the next line
+
+### The if Statement - Complete Breakdown
+
+**Basic Structure**:
+```python
+if condition:
+    # Code here runs ONLY if condition is True
+    action1()
+    action2()
+    action3()
+# Code here always runs (outside the if)
+always_runs()
+```
+
+**Key Rules**:
+1. **Colon (`:`) is REQUIRED** after the condition
+2. **Indentation is REQUIRED** - Python uses spaces/tabs to know what's "inside" the if
+3. **All indented code** runs if condition is True
+4. **Code at same level as `if`** always runs (not inside the if)
+
+**Example 1: Simple if Statement**
+```python
+server_status = "online"
+
+if server_status == "online":
+    print("Server is running!")
+    print("All systems operational")
+    print("Ready to accept connections")
+
+print("This always prints, regardless of server status")
+```
+
+**What Happens**:
+- Line 1: `server_status` is set to "online"
+- Line 3: Python checks: is "online" == "online"? YES (True)
+- Lines 4-6: These run because condition is True
+- Line 8: This ALWAYS runs (it's not indented, so it's outside the if)
+
+**Output**:
+```
+Server is running!
+All systems operational
+Ready to accept connections
+This always prints, regardless of server status
+```
+
+**Example 2: When Condition is False**
+```python
+server_status = "offline"
+
+if server_status == "online":
+    print("Server is running!")
+    print("All systems operational")
+
+print("This always prints")
+```
+
+**What Happens**:
+- Line 1: `server_status` is set to "offline"
+- Line 3: Python checks: is "offline" == "online"? NO (False)
+- Lines 4-5: These are SKIPPED because condition is False
+- Line 7: This ALWAYS runs
+
+**Output**:
+```
+This always prints
+```
+
+### Indentation - CRITICAL to Understand!
+
+**Indentation means using spaces or tabs at the beginning of a line.**
+
+**Correct Indentation**:
+```python
+if condition:
+    print("This is inside the if")  # 4 spaces
+    print("This is also inside")    # 4 spaces
+print("This is outside")             # No spaces - not inside if
+```
+
+**Wrong Indentation (Will Cause Error!)**:
+```python
+if condition:
+print("This will ERROR!")  # Missing indentation!
+```
+
+**Python's Indentation Rules**:
+1. After a colon (`:`), the next line MUST be indented
+2. All code that should run "inside" the if must have the SAME indentation
+3. Python doesn't care if you use spaces or tabs, but you must be consistent
+4. Most Python code uses 4 spaces (this is the standard)
+
+**Visual Example**:
+```python
+# Level 0 (no indentation)
+if server_online:              # Level 0
+    # Level 1 (4 spaces) - INSIDE the if
+    print("Server is up")       # Level 1
+    if database_connected:      # Level 1 - inside first if
+        # Level 2 (8 spaces) - INSIDE nested if
+        print("DB connected")  # Level 2
+    print("Still in first if") # Level 1 - back to first if
+# Level 0 (no indentation) - OUTSIDE all ifs
+print("Outside everything")     # Level 0
+```
+
+### Comparison Operators - How to Compare Things
+
+To make conditions, you need to compare values. Here are ALL the comparison operators:
+
+#### 1. Equal To (`==`)
+
+**Checks if two values are the same**
+
+```python
+# Example 1: Numbers
+cpu_usage = 85
+if cpu_usage == 85:
+    print("CPU is exactly 85%")
+
+# Example 2: Strings
+server_name = "web-01"
+if server_name == "web-01":
+    print("This is web server 01")
+
+# Example 3: What happens when NOT equal
+server_name = "web-02"
+if server_name == "web-01":
+    print("This won't print")  # Won't run because "web-02" != "web-01"
+```
+
+**Important**: 
+- Use `==` (double equals) to compare
+- `=` (single equals) is for assigning values, NOT comparing!
+
+**Common Mistake**:
+```python
+# WRONG - this assigns, doesn't compare!
+if server_status = "online":  # ERROR!
+    print("Server online")
+
+# CORRECT - this compares
+if server_status == "online":  # Correct!
+    print("Server online")
+```
+
+#### 2. Not Equal To (`!=`)
+
+**Checks if two values are DIFFERENT**
+
+```python
+# Example 1
+server_status = "offline"
+if server_status != "online":  # "offline" is NOT equal to "online"
+    print("Server is not online!")
+
+# Example 2
+user_role = "guest"
+if user_role != "admin":
+    print("You don't have admin access")
+```
+
+**Step-by-Step Example**:
+```python
+cpu_usage = 50
+
+# Python asks: Is 50 != 80? (Is 50 different from 80?)
+# Answer: YES, they're different, so this is True
+if cpu_usage != 80:
+    print("CPU is not 80%")
+```
+
+#### 3. Greater Than (`>`)
+
+**Checks if first value is LARGER than second**
+
+```python
+# Example 1
+cpu_usage = 85
+if cpu_usage > 80:  # Is 85 greater than 80? YES
+    print("CPU usage is high!")
+
+# Example 2
+disk_space = 95
+if disk_space > 90:  # Is 95 greater than 90? YES
+    print("WARNING: Disk space critical!")
+
+# Example 3: When False
+cpu_usage = 50
+if cpu_usage > 80:  # Is 50 greater than 80? NO
+    print("This won't print")
+```
+
+**Visual Help**:
+```
+Number line:  ... 70 --- 80 --- 85 --- 90 --- 100 ...
+                              ↑
+                        cpu_usage = 85
+                        
+Is 85 > 80? YES (85 is to the right of 80)
+```
+
+#### 4. Less Than (`<`)
+
+**Checks if first value is SMALLER than second**
+
+```python
+# Example 1
+response_time = 50  # milliseconds
+if response_time < 100:  # Is 50 less than 100? YES
+    print("Response is fast!")
+
+# Example 2
+user_count = 500
+if user_count < 1000:  # Is 500 less than 1000? YES
+    print("Below capacity limit")
+
+# Example 3: When False
+response_time = 150
+if response_time < 100:  # Is 150 less than 100? NO
+    print("This won't print")
+```
+
+#### 5. Greater Than or Equal To (`>=`)
+
+**Checks if first value is LARGER OR EQUAL to second**
+
+```python
+# Example 1: Greater than
+cpu_usage = 85
+if cpu_usage >= 80:  # Is 85 >= 80? YES (85 is greater)
+    print("CPU is at or above 80%")
+
+# Example 2: Equal to
+cpu_usage = 80
+if cpu_usage >= 80:  # Is 80 >= 80? YES (they're equal)
+    print("CPU is exactly 80%")
+
+# Example 3: Less than (False)
+cpu_usage = 75
+if cpu_usage >= 80:  # Is 75 >= 80? NO
+    print("This won't print")
+```
+
+**Key Point**: `>=` means "greater than OR equal to" - either one makes it True!
+
+#### 6. Less Than or Equal To (`<=`)
+
+**Checks if first value is SMALLER OR EQUAL to second**
+
+```python
+# Example 1: Less than
+disk_usage = 60
+if disk_usage <= 80:  # Is 60 <= 80? YES (60 is less)
+    print("Disk space is sufficient")
+
+# Example 2: Equal to
+disk_usage = 80
+if disk_usage <= 80:  # Is 80 <= 80? YES (they're equal)
+    print("Disk at 80% threshold")
+
+# Example 3: Greater than (False)
+disk_usage = 85
+if disk_usage <= 80:  # Is 85 <= 80? NO
+    print("This won't print")
+```
+
+### Complete Comparison Examples with Step-by-Step
+
+**Example 1: Server Status Check**
+```python
+server_status = "online"
+
+# Step 1: Python sees the if statement
+# Step 2: Python looks at server_status - it's "online"
+# Step 3: Python asks: Is "online" == "online"?
+# Step 4: Answer: YES (True)
+# Step 5: Python runs the code inside
+if server_status == "online":
+    print("✓ Server is operational")
+    print("  All services running")
+    print("  Ready for traffic")
+
+# This always runs (outside the if)
+print("Status check complete")
+```
+
+**Output**:
+```
+✓ Server is operational
+  All services running
+  Ready for traffic
+Status check complete
+```
+
+**Example 2: CPU Usage Alert**
+```python
+cpu_usage = 92
+
+# Step 1: Python evaluates: is 92 > 90?
+# Step 2: Answer: YES (True)
+# Step 3: Python runs the code inside
+if cpu_usage > 90:
+    print("🚨 CRITICAL ALERT!")
+    print(f"CPU usage is {cpu_usage}%")
+    print("Immediate action required!")
+
+print("Monitoring continues...")
+```
+
+**Output**:
+```
+🚨 CRITICAL ALERT!
+CPU usage is 92%
+Immediate action required!
+Monitoring continues...
+```
+
+**Example 3: When Condition is False**
+```python
+cpu_usage = 45
+
+# Step 1: Python evaluates: is 45 > 90?
+# Step 2: Answer: NO (False)
+# Step 3: Python SKIPS the code inside
+if cpu_usage > 90:
+    print("This won't print")
+    print("This also won't print")
+
+# This always runs
+print("CPU usage is normal")
+print("No action needed")
+```
+
+**Output**:
+```
+CPU usage is normal
+No action needed
+```
+
+### The if-else Statement - Two Choices
+
+**Structure**:
+```python
+if condition:
+    # Code here if condition is True
+    do_this()
+else:
+    # Code here if condition is False
+    do_that()
+```
+
+**How It Works**:
+1. Python checks the `if` condition
+2. **IF True**: Run code in `if` block, skip `else` block
+3. **IF False**: Skip `if` block, run code in `else` block
+4. One of them ALWAYS runs (never both, never neither)
+
+**Visual Flow**:
+```
+Start
+  ↓
+Check condition
+  ↓           ↓
+True        False
+  ↓           ↓
+Do this    Do that
+  ↓           ↓
+  └─────→ Continue
+```
+
+**Example 1: Server Online/Offline**
+```python
+server_status = "online"
+
+# Step 1: Check if server_status == "online"
+# Step 2: It IS "online", so this is True
+# Step 3: Run the if block, skip the else block
+if server_status == "online":
+    print("✓ Server is online")
+    print("  All systems operational")
+else:
+    print("✗ Server is offline")
+    print("  Connection failed")
+
+print("Check complete")
+```
+
+**Output**:
+```
+✓ Server is online
+  All systems operational
+Check complete
+```
+
+**Now with offline status**:
+```python
+server_status = "offline"
+
+# Step 1: Check if server_status == "online"
+# Step 2: It's NOT "online" (it's "offline"), so this is False
+# Step 3: Skip the if block, run the else block
+if server_status == "online":
+    print("✓ Server is online")
+    print("  All systems operational")
+else:
+    print("✗ Server is offline")
+    print("  Connection failed")
+
+print("Check complete")
+```
+
+**Output**:
+```
+✗ Server is offline
+  Connection failed
+Check complete
+```
+
+**Example 2: CPU Usage Check**
+```python
+cpu_usage = 85
+
+# Step 1: Check if cpu_usage > 80
+# Step 2: 85 > 80 is True
+# Step 3: Run if block
+if cpu_usage > 80:
+    print("⚠ WARNING: High CPU usage!")
+    print(f"Current usage: {cpu_usage}%")
+    print("Consider scaling up resources")
+else:
+    print("✓ CPU usage is normal")
+    print(f"Current usage: {cpu_usage}%")
+    print("No action needed")
+```
+
+**Output**:
+```
+⚠ WARNING: High CPU usage!
+Current usage: 85%
+Consider scaling up resources
+```
+
+**Example 3: User Authentication**
+```python
+is_authenticated = False
+
+# Step 1: Check if is_authenticated is True
+# Step 2: It's False
+# Step 3: Run else block
+if is_authenticated:
+    print("✓ Access granted")
+    print("Welcome to the system")
+    print("Loading dashboard...")
+else:
+    print("✗ Access denied")
+    print("Please log in first")
+    print("Redirecting to login page...")
+```
+
+**Output**:
+```
+✗ Access denied
+Please log in first
+Redirecting to login page...
+```
+
+### The if-elif-else Statement - Multiple Choices
+
+**Structure**:
+```python
+if condition1:
+    # Code if condition1 is True
+    do_this()
+elif condition2:
+    # Code if condition1 is False BUT condition2 is True
+    do_that()
+elif condition3:
+    # Code if condition1 and condition2 are False BUT condition3 is True
+    do_other()
+else:
+    # Code if ALL conditions above are False
+    do_default()
+```
+
+**How It Works**:
+1. Python checks `condition1`
+2. **IF True**: Run `if` block, skip everything else
+3. **IF False**: Check `condition2`
+4. **IF condition2 True**: Run `elif` block, skip rest
+5. **IF condition2 False**: Check `condition3`
+6. Continue until one is True, or reach `else`
+7. **Only ONE block runs** (the first one that's True)
+
+**Visual Flow**:
+```
+Start
+  ↓
+Check condition1
+  ↓           ↓
+True        False
+  ↓           ↓
+Do this    Check condition2
+              ↓           ↓
+            True        False
+              ↓           ↓
+            Do that    Check condition3
+                          ↓           ↓
+                        True        False
+                          ↓           ↓
+                        Do other   Do default
+                          ↓           ↓
+                          └─────→ Continue
+```
+
+**Example 1: CPU Usage Levels**
+```python
+cpu_usage = 75
+
+# Step 1: Check if cpu_usage > 90
+# Step 2: 75 > 90? NO (False)
+# Step 3: Move to next condition
+# Step 4: Check if cpu_usage > 70
+# Step 5: 75 > 70? YES (True)
+# Step 6: Run this elif block, skip rest
+if cpu_usage > 90:
+    print("🚨 CRITICAL: CPU usage very high!")
+    print("Immediate action required")
+elif cpu_usage > 70:
+    print("⚠ WARNING: CPU usage is high")
+    print("Monitor closely")
+elif cpu_usage > 50:
+    print("ℹ NOTICE: CPU usage is moderate")
+    print("Normal operation")
+else:
+    print("✓ CPU usage is normal")
+    print("All good")
+```
+
+**Output**:
+```
+⚠ WARNING: CPU usage is high
+Monitor closely
+```
+
+**Example 2: Server Status Levels**
+```python
+server_status = "degraded"
+
+# Step 1: Check if "degraded" == "online"? NO
+# Step 2: Check if "degraded" == "degraded"? YES
+# Step 3: Run this elif block
+if server_status == "online":
+    print("✓ Server fully operational")
+    print("  All services running normally")
+    print("  Response time: Excellent")
+elif server_status == "degraded":
+    print("⚠ Server running with reduced performance")
+    print("  Some services may be slow")
+    print("  Response time: Degraded")
+elif server_status == "offline":
+    print("✗ Server is completely offline")
+    print("  No services available")
+    print("  Connection failed")
+else:
+    print("? Unknown server status")
+    print("  Status unclear - investigate")
+```
+
+**Output**:
+```
+⚠ Server running with reduced performance
+  Some services may be slow
+  Response time: Degraded
+```
+
+**Example 3: User Access Levels**
+```python
+user_role = "admin"
+
+# Step 1: Check if "admin" == "admin"? YES
+# Step 2: Run this if block, skip everything else
+if user_role == "admin":
+    print("🔑 Admin Access")
+    print("  Full system access granted")
+    print("  Can modify all settings")
+    print("  Can manage users")
+elif user_role == "moderator":
+    print("👤 Moderator Access")
+    print("  Can manage content")
+    print("  Can view reports")
+    print("  Cannot modify system settings")
+elif user_role == "user":
+    print("👤 User Access")
+    print("  Standard user permissions")
+    print("  Can access basic features")
+else:
+    print("❌ No Access")
+    print("  Invalid user role")
+    print("  Access denied")
+```
+
+**Output**:
+```
+🔑 Admin Access
+  Full system access granted
+  Can modify all settings
+  Can manage users
+```
+
+### Nested if Statements - if Inside if
+
+**Structure**:
+```python
+if outer_condition:
+    # Code here runs if outer_condition is True
+    do_something()
+    
+    if inner_condition:
+        # Code here runs if BOTH conditions are True
+        do_more()
+    else:
+        # Code here runs if outer is True BUT inner is False
+        do_other()
+else:
+    # Code here runs if outer_condition is False
+    do_else()
+```
+
+**How It Works**:
+1. Check outer condition first
+2. **IF True**: Go inside, then check inner condition
+3. **IF inner True**: Run inner if block
+4. **IF inner False**: Run inner else block
+5. **IF outer False**: Skip everything inside, run outer else
+
+**Example 1: Server and Database Check**
+```python
+server_online = True
+database_connected = True
+
+# Step 1: Check outer condition: is server_online True?
+# Step 2: YES, it's True
+# Step 3: Go inside the if block
+# Step 4: Check inner condition: is database_connected True?
+# Step 5: YES, it's True
+# Step 6: Run the inner if block
+if server_online:
+    print("✓ Server is online")
+    
+    if database_connected:
+        print("  ✓ Database is connected")
+        print("  ✓ All systems ready")
+        print("  ✓ Application fully operational")
+    else:
+        print("  ✗ Database is disconnected")
+        print("  ⚠ Server online but database unavailable")
+else:
+    print("✗ Server is offline")
+    print("Cannot check database status")
+```
+
+**Output**:
+```
+✓ Server is online
+  ✓ Database is connected
+  ✓ All systems ready
+  ✓ Application fully operational
+```
+
+**Example 2: User Authentication and Permissions**
+```python
+is_authenticated = True
+is_admin = False
+
+# Step 1: Check if is_authenticated is True? YES
+# Step 2: Go inside
+# Step 3: Check if is_admin is True? NO
+# Step 4: Run the inner else block
+if is_authenticated:
+    print("✓ User is authenticated")
+    print("  Access granted")
+    
+    if is_admin:
+        print("  🔑 Admin privileges enabled")
+        print("  Can access admin panel")
+        print("  Can modify system settings")
+    else:
+        print("  👤 Standard user privileges")
+        print("  Can access user features")
+        print("  Cannot access admin panel")
+else:
+    print("✗ User not authenticated")
+    print("  Access denied")
+    print("  Please log in")
+```
+
+**Output**:
+```
+✓ User is authenticated
+  Access granted
+  👤 Standard user privileges
+  Can access user features
+  Cannot access admin panel
+```
+
+**Example 3: Resource Monitoring**
+```python
+cpu_usage = 85
+memory_usage = 75
+
+# Step 1: Check if cpu_usage > 80? YES (85 > 80)
+# Step 2: Go inside
+# Step 3: Check if memory_usage > 80? NO (75 is not > 80)
+# Step 4: Run the inner else block
+if cpu_usage > 80:
+    print("⚠ CPU usage is high")
+    
+    if memory_usage > 80:
+        print("  🚨 CRITICAL: Both CPU and memory high!")
+        print("  System under heavy load")
+        print("  Immediate scaling required")
+    else:
+        print("  ℹ Memory usage is acceptable")
+        print("  CPU is the bottleneck")
+        print("  Consider CPU optimization")
+else:
+    print("✓ CPU usage is normal")
+```
+
+**Output**:
+```
+⚠ CPU usage is high
+  ℹ Memory usage is acceptable
+  CPU is the bottleneck
+  Consider CPU optimization
+```
+
+### Logical Operators - Combining Conditions
+
+Sometimes you need to check MULTIPLE conditions at once. That's where logical operators come in.
+
+#### The `and` Operator - Both Must Be True
+
+**Structure**: `condition1 and condition2`
+
+**How It Works**:
+- **BOTH** conditions must be True for the whole thing to be True
+- If **either** is False, the whole thing is False
+
+**Truth Table**:
+```
+Condition1 | Condition2 | Result
+-----------|-----------|-------
+True       | True      | True
+True       | False     | False
+False      | True      | False
+False      | False     | False
+```
+
+**Example 1: Both Conditions True**
+```python
+server_online = True
+database_connected = True
+
+# Step 1: Check server_online - it's True
+# Step 2: Check database_connected - it's True
+# Step 3: Both are True, so the whole condition is True
+# Step 4: Run the code inside
+if server_online and database_connected:
+    print("✓ All systems operational")
+    print("  Server: Online")
+    print("  Database: Connected")
+    print("  Ready to serve requests")
+```
+
+**Output**:
+```
+✓ All systems operational
+  Server: Online
+  Database: Connected
+  Ready to serve requests
+```
+
+**Example 2: One Condition False**
+```python
+server_online = True
+database_connected = False
+
+# Step 1: Check server_online - it's True
+# Step 2: Check database_connected - it's False
+# Step 3: Both are NOT True (one is False), so whole condition is False
+# Step 4: Skip the code inside
+if server_online and database_connected:
+    print("This won't print")
+
+print("System check complete")
+```
+
+**Output**:
+```
+System check complete
+```
+
+**Example 3: IT Resource Check**
+```python
+cpu_usage = 85
+memory_usage = 90
+
+# Step 1: Check cpu_usage > 80 - 85 > 80 is True
+# Step 2: Check memory_usage > 80 - 90 > 80 is True
+# Step 3: Both are True, so whole condition is True
+if cpu_usage > 80 and memory_usage > 80:
+    print("🚨 CRITICAL ALERT!")
+    print("Both CPU and memory are high!")
+    print("System resources critical")
+    print("Immediate action required")
+```
+
+**Output**:
+```
+🚨 CRITICAL ALERT!
+Both CPU and memory are high!
+System resources critical
+Immediate action required
+```
+
+#### The `or` Operator - At Least One Must Be True
+
+**Structure**: `condition1 or condition2`
+
+**How It Works**:
+- **AT LEAST ONE** condition must be True for the whole thing to be True
+- Only False if **BOTH** are False
+
+**Truth Table**:
+```
+Condition1 | Condition2 | Result
+-----------|-----------|-------
+True       | True      | True
+True       | False     | True
+False      | True      | True
+False      | False     | False
+```
+
+**Example 1: At Least One True**
+```python
+backup_location1_exists = False
+backup_location2_exists = True
+
+# Step 1: Check backup_location1_exists - it's False
+# Step 2: Check backup_location2_exists - it's True
+# Step 3: At least one is True, so whole condition is True
+# Step 4: Run the code inside
+if backup_location1_exists or backup_location2_exists:
+    print("✓ At least one backup location is available")
+    print("  Backup system operational")
+```
+
+**Output**:
+```
+✓ At least one backup location is available
+  Backup system operational
+```
+
+**Example 2: Both False**
+```python
+server1_online = False
+server2_online = False
+
+# Step 1: Check server1_online - it's False
+# Step 2: Check server2_online - it's False
+# Step 3: Both are False, so whole condition is False
+# Step 4: Skip the code inside
+if server1_online or server2_online:
+    print("This won't print")
+
+print("No servers are online")
+```
+
+**Output**:
+```
+No servers are online
+```
+
+**Example 3: IT Server Check**
+```python
+web_server_online = False
+api_server_online = True
+db_server_online = False
+
+# Step 1: Check web_server_online - False
+# Step 2: Check api_server_online - True
+# Step 3: At least one is True, so whole condition is True
+if web_server_online or api_server_online or db_server_online:
+    print("✓ At least one server is online")
+    print("  Some services are available")
+else:
+    print("✗ All servers are offline")
+    print("  Complete system outage")
+```
+
+**Output**:
+```
+✓ At least one server is online
+  Some services are available
+```
+
+#### The `not` Operator - Reverse the Condition
+
+**Structure**: `not condition`
+
+**How It Works**:
+- Reverses True to False
+- Reverses False to True
+
+**Truth Table**:
+```
+Condition | not Condition
+----------|---------------
+True      | False
+False     | True
+```
+
+**Example 1: Reversing True**
+```python
+maintenance_mode = False
+
+# Step 1: maintenance_mode is False
+# Step 2: not False = True
+# Step 3: Condition is True, so run the code
+if not maintenance_mode:
+    print("✓ System is in normal operation")
+    print("  All features available")
+```
+
+**Output**:
+```
+✓ System is in normal operation
+  All features available
+```
+
+**Example 2: Reversing False**
+```python
+maintenance_mode = True
+
+# Step 1: maintenance_mode is True
+# Step 2: not True = False
+# Step 3: Condition is False, so skip the code
+if not maintenance_mode:
+    print("This won't print")
+
+print("System is in maintenance mode")
+```
+
+**Output**:
+```
+System is in maintenance mode
+```
+
+**Example 3: IT Status Check**
+```python
+server_status = "offline"
+
+# Step 1: Check if server_status == "offline" - YES, it's True
+# Step 2: not True = False
+# Step 3: Condition is False, so skip
+if not server_status == "offline":
+    print("Server is not offline")
+else:
+    print("Server is offline")
+```
+
+**Output**:
+```
+Server is offline
+```
+
+### Combining Logical Operators - Complex Conditions
+
+You can combine `and`, `or`, and `not` to create complex conditions.
+
+**Example 1: Using Parentheses for Clarity**
+```python
+cpu_usage = 85
+memory_usage = 75
+maintenance_mode = False
+
+# Step 1: Check (cpu_usage > 80 and memory_usage > 80)
+#   - cpu_usage > 80: 85 > 80 is True
+#   - memory_usage > 80: 75 > 80 is False
+#   - True and False = False
+# Step 2: Check disk_usage > 90 - we don't have this variable, but let's say it's 60
+#   - 60 > 90 is False
+# Step 3: False or False = False
+# Step 4: Skip the code
+
+# Actually, let's fix this example:
+disk_usage = 95
+
+if (cpu_usage > 80 and memory_usage > 80) or disk_usage > 90:
+    print("🚨 CRITICAL: System resources critical!")
+```
+
+**Breaking it down**:
+- `(cpu_usage > 80 and memory_usage > 80)`: False (because memory is not > 80)
+- `disk_usage > 90`: True (95 > 90)
+- `False or True`: True
+- So the condition is True!
+
+**Output**:
+```
+🚨 CRITICAL: System resources critical!
+```
+
+**Example 2: Complex IT Condition**
+```python
+cpu_usage = 75
+memory_usage = 85
+maintenance_mode = False
+
+# Step 1: Check (cpu_usage > 80 or memory_usage > 80)
+#   - cpu_usage > 80: 75 > 80 is False
+#   - memory_usage > 80: 85 > 80 is True
+#   - False or True = True
+# Step 2: Check not maintenance_mode
+#   - maintenance_mode is False
+#   - not False = True
+# Step 3: True and True = True
+# Step 4: Run the code
+if (cpu_usage > 80 or memory_usage > 80) and not maintenance_mode:
+    print("⚠ WARNING: High resource usage detected")
+    print("  System is not in maintenance mode")
+    print("  Alerting operations team")
+```
+
+**Output**:
+```
+⚠ WARNING: High resource usage detected
+  System is not in maintenance mode
+  Alerting operations team
+```
+
+### Complete Real-World IT Examples
+
+**Example 1: Complete Server Monitoring Script**
+```python
+# server_monitor.py
+# This script checks server status and resources
+
+# Simulated server data
+server_name = "web-01"
+server_status = "online"
+cpu_usage = 85
+memory_usage = 75
+disk_usage = 60
+database_connected = True
+
+print("=" * 60)
+print(f"SERVER MONITOR: {server_name}")
+print("=" * 60)
+
+# Check server status
+if server_status == "online":
+    print("✓ Server Status: ONLINE")
+    
+    # Check database connection
+    if database_connected:
+        print("  ✓ Database: Connected")
+    else:
+        print("  ✗ Database: Disconnected")
+        print("  ⚠ Server online but database unavailable")
+    
+    # Check CPU
+    if cpu_usage > 90:
+        print(f"  🚨 CPU: CRITICAL ({cpu_usage}%)")
+    elif cpu_usage > 70:
+        print(f"  ⚠ CPU: WARNING ({cpu_usage}%)")
+    else:
+        print(f"  ✓ CPU: Normal ({cpu_usage}%)")
+    
+    # Check Memory
+    if memory_usage > 90:
+        print(f"  🚨 Memory: CRITICAL ({memory_usage}%)")
+    elif memory_usage > 70:
+        print(f"  ⚠ Memory: WARNING ({memory_usage}%)")
+    else:
+        print(f"  ✓ Memory: Normal ({memory_usage}%)")
+    
+    # Check Disk
+    if disk_usage > 90:
+        print(f"  🚨 Disk: CRITICAL ({disk_usage}%)")
+    elif disk_usage > 70:
+        print(f"  ⚠ Disk: WARNING ({disk_usage}%)")
+    else:
+        print(f"  ✓ Disk: Normal ({disk_usage}%)")
+    
+    # Overall health check
+    if (cpu_usage > 80 and memory_usage > 80) or disk_usage > 90:
+        print("\n🚨 OVERALL: CRITICAL - Immediate action required!")
+    elif cpu_usage > 80 or memory_usage > 80:
+        print("\n⚠ OVERALL: WARNING - Monitor closely")
+    else:
+        print("\n✓ OVERALL: Healthy - All systems normal")
+        
+elif server_status == "degraded":
+    print("⚠ Server Status: DEGRADED")
+    print("  Running with reduced performance")
+    print("  Some services may be slow")
+    
+elif server_status == "offline":
+    print("✗ Server Status: OFFLINE")
+    print("  Server is completely down")
+    print("  No services available")
+    print("  Immediate investigation required")
+    
+else:
+    print("? Server Status: UNKNOWN")
+    print("  Status unclear - investigate")
+
+print("=" * 60)
+print("Monitoring check complete")
+```
+
+**Output**:
+```
+============================================================
+SERVER MONITOR: web-01
+============================================================
+✓ Server Status: ONLINE
+  ✓ Database: Connected
+  ⚠ CPU: WARNING (85%)
+  ✓ Memory: Normal (75%)
+  ✓ Disk: Normal (60%)
+
+⚠ OVERALL: WARNING - Monitor closely
+============================================================
+Monitoring check complete
+```
+
+**Example 2: User Access Control System**
+```python
+# access_control.py
+# Complete user access control system
+
+# User information
+username = "alice"
+is_authenticated = True
+user_role = "admin"
+account_active = True
+has_2fa = True
+
+print("=" * 60)
+print(f"ACCESS CONTROL CHECK: {username}")
+print("=" * 60)
+
+# First check: Is user authenticated?
+if is_authenticated:
+    print("✓ Authentication: Verified")
+    
+    # Second check: Is account active?
+    if account_active:
+        print("✓ Account Status: Active")
+        
+        # Third check: What's the user's role?
+        if user_role == "admin":
+            print("🔑 Role: Administrator")
+            print("  ✓ Full system access granted")
+            print("  ✓ Can modify all settings")
+            print("  ✓ Can manage users")
+            print("  ✓ Can access admin panel")
+            
+            # Admin-specific: 2FA check
+            if has_2fa:
+                print("  ✓ Two-factor authentication enabled")
+                print("  ✓ Admin access fully authorized")
+            else:
+                print("  ⚠ Two-factor authentication required for admin")
+                print("  ⚠ Limited admin access")
+                
+        elif user_role == "moderator":
+            print("👤 Role: Moderator")
+            print("  ✓ Can manage content")
+            print("  ✓ Can view reports")
+            print("  ✗ Cannot modify system settings")
+            print("  ✗ Cannot access admin panel")
+            
+        elif user_role == "user":
+            print("👤 Role: Standard User")
+            print("  ✓ Can access basic features")
+            print("  ✗ Cannot manage content")
+            print("  ✗ Cannot view reports")
+            print("  ✗ Cannot access admin panel")
+            
+        else:
+            print("❌ Role: Invalid")
+            print("  Access denied - unknown role")
+    else:
+        print("✗ Account Status: Inactive")
+        print("  Access denied - account is disabled")
+        print("  Contact administrator")
+else:
+    print("✗ Authentication: Failed")
+    print("  Access denied - please log in")
+    print("  Redirecting to login page...")
+
+print("=" * 60)
+```
+
+**Output**:
+```
+============================================================
+ACCESS CONTROL CHECK: alice
+============================================================
+✓ Authentication: Verified
+✓ Account Status: Active
+🔑 Role: Administrator
+  ✓ Full system access granted
+  ✓ Can modify all settings
+  ✓ Can manage users
+  ✓ Can access admin panel
+  ✓ Two-factor authentication enabled
+  ✓ Admin access fully authorized
+============================================================
+```
+
+### Common Mistakes and How to Avoid Them
+
+**Mistake 1: Using `=` instead of `==`**
+```python
+# WRONG - this assigns instead of comparing!
+if server_status = "online":  # ERROR!
+    print("Server online")
+
+# CORRECT
+if server_status == "online":
+    print("Server online")
+```
+
+**Mistake 2: Missing Colon**
+```python
+# WRONG - missing colon
+if server_status == "online"  # ERROR!
+    print("Server online")
+
+# CORRECT
+if server_status == "online":  # Colon is required!
+    print("Server online")
+```
+
+**Mistake 3: Wrong Indentation**
+```python
+# WRONG - no indentation
+if server_status == "online":
+print("Server online")  # ERROR!
+
+# CORRECT
+if server_status == "online":
+    print("Server online")  # Must be indented!
+```
+
+**Mistake 4: Using `and` when you mean `or`**
+```python
+# WRONG - this requires BOTH to be True
+if cpu_usage > 80 and memory_usage > 80:  # Both must be high
+    print("High usage")
+
+# CORRECT - if you want EITHER to trigger
+if cpu_usage > 80 or memory_usage > 80:  # Either one triggers
+    print("High usage")
+```
+
+**Mistake 5: Forgetting `else` when you need it**
+```python
+# This works, but might be confusing
+if server_online:
+    print("Server is online")
+# What if server is offline? Nothing happens!
+
+# BETTER - handle both cases
+if server_online:
+    print("Server is online")
+else:
+    print("Server is offline")
+```
+
+### Practice Exercises with Solutions
+
+**Exercise 1: Simple Status Check**
+```python
+# Write code that checks if a server is online
+# If online, print "Server is operational"
+# If offline, print "Server is down"
+
+server_status = "online"  # Try changing this to "offline"
+
+# Your code here:
+if server_status == "online":
+    print("Server is operational")
+else:
+    print("Server is down")
+```
+
+**Exercise 2: CPU Usage Alert**
+```python
+# Write code that checks CPU usage
+# If > 90, print "CRITICAL"
+# If > 70, print "WARNING"
+# Otherwise, print "Normal"
+
+cpu_usage = 85  # Try different values: 95, 60, 75
+
+# Your code here:
+if cpu_usage > 90:
+    print("CRITICAL")
+elif cpu_usage > 70:
+    print("WARNING")
+else:
+    print("Normal")
+```
+
+**Exercise 3: User Role Check**
+```python
+# Write code that checks user role
+# If admin, print "Full access"
+# If moderator, print "Content management access"
+# If user, print "Standard access"
+# Otherwise, print "No access"
+
+user_role = "admin"  # Try: "moderator", "user", "guest"
+
+# Your code here:
+if user_role == "admin":
+    print("Full access")
+elif user_role == "moderator":
+    print("Content management access")
+elif user_role == "user":
+    print("Standard access")
+else:
+    print("No access")
+```
+
+### Section Summary
+
+**What You Learned**:
+- ✅ What conditional statements are and why they're essential
+- ✅ How Python evaluates conditions (True/False)
+- ✅ The `if` statement - basic decision making
+- ✅ The `if-else` statement - two choices
+- ✅ The `if-elif-else` statement - multiple choices
+- ✅ Nested if statements - conditions inside conditions
+- ✅ Comparison operators: `==`, `!=`, `>`, `<`, `>=`, `<=`
+- ✅ Logical operators: `and`, `or`, `not`
+- ✅ How to combine conditions
+- ✅ Indentation rules (CRITICAL!)
+- ✅ Common mistakes and how to avoid them
+
+**Key Concepts**:
+- Conditions are evaluated as True or False
+- Only ONE block runs in if-elif-else chains
+- Indentation determines what code is "inside" the if
+- `and` requires both conditions to be True
+- `or` requires at least one condition to be True
+- `not` reverses True/False
+
+**Next**: Now that you understand conditionals, you're ready to learn about loops (Section 6) and then functions (Section 7)!
+
+---
+
+<a name="section-6-control-flow-making-decisions"></a>
+## Section 6: Control Flow: Making Decisions (Loops)
 **Estimated Time: 2-3 hours**
 
 ### What is Control Flow?
@@ -2417,8 +3903,8 @@ else:
 
 ---
 
-<a name="section-6-functions-reusable-code-blocks"></a>
-## Section 6: Functions: Reusable Code Blocks
+<a name="section-7-functions-reusable-code-blocks"></a>
+## Section 7: Functions: Reusable Code Blocks
 **Estimated Time: 2-3 hours**
 
 ### What is a Function? (Simple Explanation)
